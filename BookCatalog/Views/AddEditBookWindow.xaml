@@ -1,0 +1,445 @@
+<Window x:Class="BookCatalog.Views.AddEditBookWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Новая книга"
+        Width="800"
+        Height="640"
+        ResizeMode="NoResize"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        KeyDown="Window_KeyDown">
+
+    <Grid Margin="18">
+        <!-- Separate shadow layer keeps modal text razor-sharp ClearType -->
+        <Border CornerRadius="24"
+                Background="{StaticResource GlassPopupBrush}"
+                Effect="{StaticResource GlassShadowPopup}"
+                IsHitTestVisible="False"/>
+
+        <Border CornerRadius="24"
+                BorderBrush="{StaticResource GlassRimBrush}"
+                BorderThickness="1"
+                Background="Transparent"
+                ClipToBounds="True">
+        <Grid>
+            <!-- Soft Ambient Liquid Orbs inside modal -->
+            <Canvas IsHitTestVisible="False" Opacity="0.32">
+                <Ellipse Width="280" Height="280" Canvas.Left="-80" Canvas.Top="-100">
+                    <Ellipse.Fill>
+                        <RadialGradientBrush>
+                            <GradientStop Color="#6638BDF8" Offset="0"/>
+                            <GradientStop Color="#0038BDF8" Offset="1"/>
+                        </RadialGradientBrush>
+                    </Ellipse.Fill>
+                </Ellipse>
+                <Ellipse Width="300" Height="300" Canvas.Right="-90" Canvas.Bottom="-110">
+                    <Ellipse.Fill>
+                        <RadialGradientBrush>
+                            <GradientStop Color="#556366F1" Offset="0"/>
+                            <GradientStop Color="#006366F1" Offset="1"/>
+                        </RadialGradientBrush>
+                    </Ellipse.Fill>
+                </Ellipse>
+            </Canvas>
+
+            <!-- Specular top reflection -->
+            <Border CornerRadius="23,23,0,0"
+                    Height="64"
+                    VerticalAlignment="Top"
+                    IsHitTestVisible="False"
+                    Background="{StaticResource GlassTopSheenBrush}"
+                    Opacity="0.35"/>
+
+            <Grid Margin="28,22,28,24">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Header (draggable) -->
+                <Grid Grid.Row="0" Background="Transparent" Margin="0,0,0,20" MouseLeftButtonDown="Header_MouseLeftButtonDown">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel>
+                        <TextBlock x:Name="WindowTitle"
+                                   Text="Новая книга"
+                                   FontSize="24"
+                                   FontWeight="Bold"
+                                   Foreground="{StaticResource TextPrimaryBrush}"/>
+                        <TextBlock Text="Заполните данные издания и загрузите обложку"
+                                   FontSize="12.5"
+                                   Foreground="{StaticResource TextMutedBrush}"
+                                   Margin="0,3,0,0"/>
+                    </StackPanel>
+
+                    <Button Grid.Column="1"
+                            Style="{StaticResource WindowCloseButton}"
+                            Width="34"
+                            Height="34"
+                            VerticalAlignment="Top"
+                            ToolTip="Закрыть (Esc)"
+                            Click="CancelButton_Click">
+                        <Path Data="M 0 0 L 10 10 M 10 0 L 0 10"
+                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                              StrokeThickness="1.6"
+                              StrokeStartLineCap="Round"
+                              StrokeEndLineCap="Round"/>
+                    </Button>
+                </Grid>
+
+                <!-- Main Two-Column Body -->
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="244"/>
+                        <ColumnDefinition Width="24"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- LEFT COLUMN: COVER STUDIO -->
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Обложка книги" Style="{StaticResource FieldLabelStyle}"/>
+
+                        <Border x:Name="CoverDropZone"
+                                Height="340"
+                                CornerRadius="18"
+                                BorderBrush="{StaticResource GlassRimBrush}"
+                                BorderThickness="1.2"
+                                AllowDrop="True"
+                                Cursor="Hand"
+                                DragEnter="CoverDropZone_DragEnter"
+                                DragOver="CoverDropZone_DragOver"
+                                DragLeave="CoverDropZone_DragLeave"
+                                Drop="CoverDropZone_Drop"
+                                MouseLeftButtonUp="CoverDropZone_MouseLeftButtonUp"
+                                ClipToBounds="True"
+                                Effect="{StaticResource GlassShadowSoft}">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#CC0C4A6E" Offset="0"/>
+                                    <GradientStop Color="#CC1D4ED8" Offset="0.55"/>
+                                    <GradientStop Color="#CC0F172A" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+
+                            <Grid>
+                                <!-- Live Glass Poster Placeholder -->
+                                <Grid x:Name="CoverPlaceholderPanel">
+                                    <Border Background="{StaticResource GlassTopSheenBrush}"
+                                            Opacity="0.35"
+                                            VerticalAlignment="Top"
+                                            Height="110"/>
+                                    <StackPanel VerticalAlignment="Center"
+                                                HorizontalAlignment="Center"
+                                                Margin="18">
+                                        <Border Width="54"
+                                                Height="54"
+                                                CornerRadius="16"
+                                                Background="#24FFFFFF"
+                                                BorderBrush="#4DFFFFFF"
+                                                BorderThickness="1"
+                                                HorizontalAlignment="Center"
+                                                Margin="0,0,0,14">
+                                            <Path Data="M 4 16 L 12 8 L 16 12 L 22 6 M 4 16 L 20 16 M 3 3 L 21 3 C 22.1 3 23 3.9 23 5 L 23 19 C 23 20.1 22.1 21 21 21 L 3 21 C 1.9 21 1 20.1 1 19 L 1 5 C 1 3.9 1.9 3 3 3 Z"
+                                                  Stroke="#E2E8F0"
+                                                  StrokeThickness="1.5"
+                                                  StrokeStartLineCap="Round"
+                                                  StrokeEndLineCap="Round"
+                                                  StrokeLineJoin="Round"
+                                                  Stretch="Uniform"
+                                                  Width="24"
+                                                  Height="24"
+                                                  HorizontalAlignment="Center"
+                                                  VerticalAlignment="Center"/>
+                                        </Border>
+
+                                        <TextBlock x:Name="PreviewTitleText"
+                                                   Text="Название книги"
+                                                   FontSize="15"
+                                                   FontWeight="Bold"
+                                                   Foreground="#F8FAFC"
+                                                   TextAlignment="Center"
+                                                   TextWrapping="Wrap"
+                                                   MaxHeight="66"
+                                                   TextTrimming="CharacterEllipsis"/>
+
+                                        <TextBlock x:Name="PreviewAuthorText"
+                                                   Text="Автор"
+                                                   FontSize="12"
+                                                   Foreground="#CBD5E1"
+                                                   TextAlignment="Center"
+                                                   TextWrapping="Wrap"
+                                                   Margin="0,6,0,0"/>
+
+                                        <Border Margin="0,16,0,0"
+                                                Padding="10,5"
+                                                CornerRadius="10"
+                                                Background="#28000000"
+                                                BorderBrush="#33FFFFFF"
+                                                BorderThickness="1"
+                                                HorizontalAlignment="Center">
+                                            <TextBlock Text="Нажмите или перетащите фото"
+                                                       FontSize="11"
+                                                       Foreground="#E2E8F0"/>
+                                        </Border>
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- Uploaded Image Preview -->
+                                <Image x:Name="CoverPreviewImage"
+                                       Stretch="UniformToFill"
+                                       RenderOptions.BitmapScalingMode="HighQuality"
+                                       Visibility="Collapsed"/>
+
+                                <!-- Drag & Drop Highlight Overlay -->
+                                <Border x:Name="DragOverlay"
+                                        Background="#AA0C4A6E"
+                                        BorderBrush="#FF7DD3FC"
+                                        BorderThickness="2"
+                                        CornerRadius="17"
+                                        Visibility="Collapsed">
+                                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                        <TextBlock Text="Отпустите файл"
+                                                   FontSize="15"
+                                                   FontWeight="Bold"
+                                                   Foreground="#FFFFFF"
+                                                   HorizontalAlignment="Center"/>
+                                        <TextBlock Text="чтобы задать обложку"
+                                                   FontSize="12"
+                                                   Foreground="#BAE6FD"
+                                                   HorizontalAlignment="Center"
+                                                   Margin="0,4,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                        </Border>
+
+                        <!-- Cover Controls -->
+                        <Grid Margin="0,12,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Button x:Name="UploadCoverButton"
+                                    Content="Загрузить обложку"
+                                    Height="36"
+                                    Style="{StaticResource SecondaryGlassButton}"
+                                    Click="UploadCoverButton_Click"/>
+
+                            <Button x:Name="RemoveCoverButton"
+                                    Grid.Column="1"
+                                    Width="36"
+                                    Height="36"
+                                    Margin="8,0,0,0"
+                                    Style="{StaticResource DangerGlassButton}"
+                                    Padding="0"
+                                    ToolTip="Убрать обложку"
+                                    Visibility="Collapsed"
+                                    Click="RemoveCoverButton_Click">
+                                <Path Data="M 0 0 L 10 10 M 10 0 L 0 10"
+                                      Stroke="{StaticResource DangerTextBrush}"
+                                      StrokeThickness="1.7"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"/>
+                            </Button>
+                        </Grid>
+
+                        <TextBlock Text="PNG, JPG, WEBP, BMP, GIF · до 15 МБ"
+                                   FontSize="11"
+                                   Foreground="{StaticResource TextMutedBrush}"
+                                   HorizontalAlignment="Center"
+                                   Margin="0,8,0,0"/>
+                    </StackPanel>
+
+                    <!-- RIGHT COLUMN: BOOK FIELDS -->
+                    <ScrollViewer Grid.Column="2"
+                                  VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled"
+                                  Padding="0,0,4,0">
+                        <StackPanel>
+                            <TextBlock Text="Название книги *" Style="{StaticResource FieldLabelStyle}"/>
+                            <TextBox x:Name="TitleTextBox"
+                                     Height="40"
+                                     Margin="0,0,0,14"
+                                     Tag="Например, Дюна"
+                                     TextChanged="PreviewFields_Changed"/>
+
+                            <Grid Margin="0,0,0,14">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="12"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="Имя автора *" Style="{StaticResource FieldLabelStyle}"/>
+                                    <TextBox x:Name="FirstNameTextBox"
+                                             Height="40"
+                                             Tag="Например, Фрэнк"
+                                             TextChanged="PreviewFields_Changed"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Фамилия автора *" Style="{StaticResource FieldLabelStyle}"/>
+                                    <TextBox x:Name="LastNameTextBox"
+                                             Height="40"
+                                             Tag="Например, Герберт"
+                                             TextChanged="PreviewFields_Changed"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <Grid Margin="0,0,0,14">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="1.25*"/>
+                                    <ColumnDefinition Width="12"/>
+                                    <ColumnDefinition Width="0.75*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="Жанр *" Style="{StaticResource FieldLabelStyle}"/>
+                                    <ComboBox x:Name="GenreComboBox"
+                                              Height="40"
+                                              SelectionChanged="GenreComboBox_SelectionChanged"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Год издания *" Style="{StaticResource FieldLabelStyle}"/>
+                                    <TextBox x:Name="YearTextBox"
+                                             Height="40"
+                                             Tag="2024"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <Grid Margin="0,0,0,14">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="0.85*"/>
+                                    <ColumnDefinition Width="12"/>
+                                    <ColumnDefinition Width="1.15*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="Количество страниц *" Style="{StaticResource FieldLabelStyle}"/>
+                                    <TextBox x:Name="PageCountTextBox"
+                                             Height="40"
+                                             Tag="350"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Оценка" Style="{StaticResource FieldLabelStyle}"/>
+                                    <Border Height="40"
+                                            CornerRadius="12"
+                                            Background="{StaticResource GlassInputBrush}"
+                                            BorderBrush="{StaticResource GlassRimSubtleBrush}"
+                                            BorderThickness="1"
+                                            Padding="10,0">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <StackPanel x:Name="StarRatingPanel"
+                                                        Orientation="Horizontal"
+                                                        VerticalAlignment="Center"/>
+
+                                            <TextBlock x:Name="RatingLabelText"
+                                                       Grid.Column="1"
+                                                       Text="—"
+                                                       FontSize="12"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                                       VerticalAlignment="Center"
+                                                       Margin="8,0,0,0"/>
+                                        </Grid>
+                                    </Border>
+                                </StackPanel>
+                            </Grid>
+
+                            <TextBlock Text="Описание / заметки" Style="{StaticResource FieldLabelStyle}"/>
+                            <TextBox x:Name="DescriptionTextBox"
+                                     Style="{StaticResource GlassMultilineTextBox}"
+                                     Height="92"
+                                     Margin="0,0,0,16"
+                                     Tag="Краткое содержание, впечатления или заметки о книге..."/>
+
+                            <Border CornerRadius="14"
+                                    Background="#12FFFFFF"
+                                    BorderBrush="{StaticResource GlassRimSubtleBrush}"
+                                    BorderThickness="1"
+                                    Padding="14,10">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Статус чтения"
+                                                   FontSize="13"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{StaticResource TextPrimaryBrush}"/>
+                                        <TextBlock Text="Отметьте, если вы уже дочитали книгу"
+                                                   FontSize="11.5"
+                                                   Foreground="{StaticResource TextMutedBrush}"
+                                                   Margin="0,1,0,0"/>
+                                    </StackPanel>
+                                    <CheckBox x:Name="IsReadCheckBox"
+                                              Grid.Column="1"
+                                              Style="{StaticResource LiquidToggleSwitch}"
+                                              VerticalAlignment="Center"/>
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+
+                <!-- Inline Validation Banner -->
+                <Border x:Name="ValidationBanner"
+                        Grid.Row="2"
+                        Margin="0,14,0,0"
+                        CornerRadius="12"
+                        Background="#28EF4444"
+                        BorderBrush="#70FCA5A5"
+                        BorderThickness="1"
+                        Padding="12,9"
+                        Visibility="Collapsed">
+                    <TextBlock x:Name="ValidationText"
+                               Text=""
+                               FontSize="12.5"
+                               Foreground="{StaticResource DangerTextBrush}"
+                               TextWrapping="Wrap"/>
+                </Border>
+
+                <!-- Footer Buttons -->
+                <Grid Grid.Row="3" Margin="0,18,0,0">
+                    <TextBlock Text="* обязательные поля"
+                               FontSize="11.5"
+                               Foreground="{StaticResource TextMutedBrush}"
+                               VerticalAlignment="Center"/>
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Content="Отмена"
+                                MinWidth="110"
+                                Margin="0,0,10,0"
+                                Style="{StaticResource SecondaryGlassButton}"
+                                Click="CancelButton_Click"/>
+
+                        <Button x:Name="SaveButton"
+                                Content="Сохранить книгу"
+                                MinWidth="150"
+                                Style="{StaticResource PrimaryGlassButton}"
+                                Click="SaveButton_Click"/>
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </Grid>
+        </Border>
+    </Grid>
+</Window>

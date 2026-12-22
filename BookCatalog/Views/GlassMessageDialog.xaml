@@ -1,0 +1,104 @@
+<Window x:Class="BookCatalog.Views.GlassMessageDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Сообщение"
+        Width="440"
+        SizeToContent="Height"
+        ResizeMode="NoResize"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        KeyDown="Window_KeyDown">
+
+    <Grid Margin="18">
+        <!-- Separate shadow layer keeps modal text razor-sharp ClearType -->
+        <Border CornerRadius="22"
+                Background="{StaticResource GlassPopupBrush}"
+                Effect="{StaticResource GlassShadowPopup}"
+                IsHitTestVisible="False"/>
+
+        <Border CornerRadius="22"
+                BorderBrush="{StaticResource GlassRimBrush}"
+                BorderThickness="1"
+                Background="Transparent">
+        <Grid>
+            <Border CornerRadius="21,21,0,0"
+                    Height="48"
+                    VerticalAlignment="Top"
+                    IsHitTestVisible="False"
+                    Background="{StaticResource GlassTopSheenBrush}"
+                    Opacity="0.45"/>
+
+            <StackPanel Margin="26,24,26,22">
+                <!-- Drag header -->
+                <Grid Background="Transparent" MouseLeftButtonDown="Header_MouseLeftButtonDown" Margin="0,0,0,14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border x:Name="IconBadge"
+                            Width="42"
+                            Height="42"
+                            CornerRadius="13"
+                            Background="#2438BDF8"
+                            BorderBrush="#667DD3FC"
+                            BorderThickness="1"
+                            Margin="0,0,14,0"
+                            VerticalAlignment="Center">
+                        <TextBlock x:Name="IconText"
+                                   Text="i"
+                                   FontSize="18"
+                                   FontWeight="Bold"
+                                   Foreground="{StaticResource AccentCyanBrush}"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"/>
+                    </Border>
+
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock x:Name="DialogTitleText"
+                                   Text="Уведомление"
+                                   FontSize="17"
+                                   FontWeight="Bold"
+                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                   TextWrapping="Wrap"/>
+                        <TextBlock x:Name="DialogSubtitleText"
+                                   Text=""
+                                   FontSize="12"
+                                   Foreground="{StaticResource TextMutedBrush}"
+                                   Visibility="Collapsed"
+                                   Margin="0,2,0,0"/>
+                    </StackPanel>
+                </Grid>
+
+                <TextBlock x:Name="MessageText"
+                           Text=""
+                           FontSize="13.5"
+                           LineHeight="20"
+                           Foreground="{StaticResource TextSecondaryBrush}"
+                           TextWrapping="Wrap"
+                           Margin="2,0,2,22"/>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button x:Name="CancelButton"
+                            Content="Отмена"
+                            MinWidth="104"
+                            Margin="0,0,10,0"
+                            Style="{StaticResource SecondaryGlassButton}"
+                            Visibility="Collapsed"
+                            Click="CancelButton_Click"/>
+
+                    <Button x:Name="ConfirmButton"
+                            Content="Понятно"
+                            MinWidth="112"
+                            Style="{StaticResource PrimaryGlassButton}"
+                            Click="ConfirmButton_Click"/>
+                </StackPanel>
+            </StackPanel>
+        </Grid>
+        </Border>
+    </Grid>
+</Window>
+

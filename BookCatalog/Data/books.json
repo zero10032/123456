@@ -1,0 +1,99 @@
+[
+  {
+    "Id": 1,
+    "Title": "1984",
+    "Author": {
+      "Id": 1,
+      "FirstName": "Джордж",
+      "LastName": "Оруэлл"
+    },
+    "Genre": "Фантастика",
+    "Year": 1949,
+    "PageCount": 328,
+    "IsRead": true,
+    "CoverImagePath": null,
+    "Description": "Культовая антиутопия о тоталитарном обществе, наблюдении и борьбе человека за право мыслить свободно.",
+    "Rating": 5
+  },
+  {
+    "Id": 2,
+    "Title": "Дюна",
+    "Author": {
+      "Id": 2,
+      "FirstName": "Фрэнк",
+      "LastName": "Герберт"
+    },
+    "Genre": "Фантастика",
+    "Year": 1965,
+    "PageCount": 704,
+    "IsRead": false,
+    "CoverImagePath": null,
+    "Description": "Масштабная научно-фантастическая сага о пустынной планете Арракис, политических интригах и судьбе Пола Атрейдеса.",
+    "Rating": 5
+  },
+  {
+    "Id": 3,
+    "Title": "Убийство в Восточном экспрессе",
+    "Author": {
+      "Id": 3,
+      "FirstName": "Агата",
+      "LastName": "Кристи"
+    },
+    "Genre": "Детектив",
+    "Year": 1934,
+    "PageCount": 256,
+    "IsRead": true,
+    "CoverImagePath": null,
+    "Description": "Классический герметичный детектив, в котором Эркюль Пуаро расследует загадочное преступление в занесённом снегом поезде.",
+    "Rating": 4
+  },
+  {
+    "Id": 4,
+    "Title": "Мастер и Маргарита",
+    "Author": {
+      "Id": 4,
+      "FirstName": "Михаил",
+      "LastName": "Булгаков"
+    },
+    "Genre": "Роман",
+    "Year": 1967,
+    "PageCount": 480,
+    "IsRead": true,
+    "CoverImagePath": null,
+    "Description": "Мистический роман о визите Воланда в Москву 1930-х, вечной любви, творчестве и выборе между светом и тенью.",
+    "Rating": 5
+  },
+  {
+    "Id": 5,
+    "Title": "Сияние",
+    "Author": {
+      "Id": 5,
+      "FirstName": "Стивен",
+      "LastName": "Кинг"
+    },
+    "Genre": "Ужасы",
+    "Year": 1977,
+    "PageCount": 688,
+    "IsRead": false,
+    "CoverImagePath": null,
+    "Description": "Психологический триллер об изолированном зимнем отеле «Оверлук» и медленном распаде семьи Торранс.",
+    "Rating": 4
+  },
+  {
+    "Id": 6,
+    "Title": "Последнее желание",
+    "Author": {
+      "Id": 6,
+      "FirstName": "Анджей",
+      "LastName": "Сапковский"
+    },
+    "Genre": "Фэнтези",
+    "Year": 1993,
+    "PageCount": 320,
+    "IsRead": false,
+    "CoverImagePath": null,
+    "Description": "Первый сборник рассказов о ведьмаке Геральте из Ривии, переосмысливающий классические сказки в мрачном фэнтези.",
+    "Rating": 5
+  }
+]
+

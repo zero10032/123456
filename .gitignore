@@ -1,0 +1,26 @@
+## Visual Studio / Rider / VS Code
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.swp
+
+## .NET Build Output
+bin/
+obj/
+out/
+publish/
+*.tmp
+
+## Runtime user data (uploaded covers & local backups)
+BookCatalog/Data/Covers/
+*.bak
+
+## OS generated files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
