@@ -14,17 +14,15 @@
         KeyDown="Window_KeyDown">
 
     <Grid Margin="16">
-        <controls:SquircleBorder Background="{StaticResource SurfaceBrush}"
+        <controls:SquircleBorder Background="{DynamicResource SurfaceBrush}"
                                  CornerRadius="20"
-                                 CornerSmoothing="0.6"
-                                 Effect="{StaticResource FloatingShadow}"
+                                 Effect="{DynamicResource FloatingShadow}"
                                  IsHitTestVisible="False"/>
 
         <controls:SquircleBorder Background="Transparent"
-                                 BorderBrush="{StaticResource BorderBrush}"
+                                 BorderBrush="{DynamicResource BorderBrush}"
                                  BorderThickness="1"
                                  CornerRadius="20"
-                                 CornerSmoothing="0.6"
                                  Padding="28,22,28,24">
             <Grid>
                 <Grid.RowDefinitions>
@@ -50,10 +48,10 @@
                                    FontFamily="{StaticResource EditorialFontFamily}"
                                    FontSize="23"
                                    FontWeight="Bold"
-                                   Foreground="{StaticResource TextPrimaryBrush}"/>
+                                   Foreground="{DynamicResource TextPrimaryBrush}"/>
                         <TextBlock Text="Заполните сведения об издании и при необходимости загрузите обложку"
                                    FontSize="12.5"
-                                   Foreground="{StaticResource TextMutedBrush}"
+                                   Foreground="{DynamicResource TextMutedBrush}"
                                    Margin="0,4,0,0"/>
                     </StackPanel>
 
@@ -88,11 +86,9 @@
                                                  Width="210"
                                                  Height="304"
                                                  HorizontalAlignment="Center"
-                                                 Background="#DFE5EB"
-                                                 BorderBrush="{StaticResource BorderBrush}"
+                                                 BorderBrush="{DynamicResource BorderBrush}"
                                                  BorderThickness="1"
                                                  CornerRadius="14"
-                                                 CornerSmoothing="0.6"
                                                  ClipChildToBounds="True"
                                                  AllowDrop="True"
                                                  Cursor="Hand"
@@ -102,7 +98,7 @@
                                                  Drop="CoverDropZone_Drop"
                                                  MouseLeftButtonUp="CoverDropZone_MouseLeftButtonUp">
                             <Grid>
-                                <!-- Матовая обложка-заглушка в цвет жанра (без градиентов) -->
+                                <!-- Матовая обложка-заглушка в цвет жанра (цвета назначаются из GenrePalette) -->
                                 <Grid x:Name="CoverPlaceholderPanel">
                                     <StackPanel VerticalAlignment="Center"
                                                 HorizontalAlignment="Center"
@@ -112,30 +108,28 @@
                                                    FontFamily="{StaticResource EditorialFontFamily}"
                                                    FontSize="16"
                                                    FontWeight="Bold"
-                                                   Foreground="#1E2B38"
                                                    TextAlignment="Center"
                                                    TextWrapping="Wrap"
                                                    MaxHeight="96"
                                                    TextTrimming="CharacterEllipsis"/>
 
-                                        <Rectangle Width="28"
+                                        <Rectangle x:Name="PreviewDivider"
+                                                   Width="28"
                                                    Height="1"
-                                                   Fill="#1E2B38"
                                                    Opacity="0.28"
                                                    Margin="0,12,0,10"/>
 
                                         <TextBlock x:Name="PreviewAuthorText"
                                                    Text="Автор"
                                                    FontSize="12"
-                                                   Foreground="#4E5E6E"
                                                    TextAlignment="Center"
                                                    TextWrapping="Wrap"
                                                    MaxHeight="40"
                                                    TextTrimming="CharacterEllipsis"/>
 
-                                        <TextBlock Text="Нажмите или перетащите файл"
+                                        <TextBlock x:Name="PreviewHintText"
+                                                   Text="Нажмите или перетащите файл"
                                                    FontSize="11"
-                                                   Foreground="#4E5E6E"
                                                    TextAlignment="Center"
                                                    Margin="0,20,0,0"/>
                                     </StackPanel>
@@ -143,7 +137,7 @@
 
                                 <!-- Загруженное изображение (Uniform показывает всю обложку без обрезки) -->
                                 <Border x:Name="CoverImageHost"
-                                        Background="{StaticResource SurfaceSubtleBrush}"
+                                        Background="{DynamicResource SurfaceSubtleBrush}"
                                         Padding="4"
                                         Visibility="Collapsed">
                                     <Image x:Name="CoverPreviewImage"
@@ -155,17 +149,17 @@
 
                                 <!-- Подсветка при перетаскивании -->
                                 <Border x:Name="DragOverlay"
-                                        Background="#E8F6F5F2"
+                                        Background="{DynamicResource DragOverlayBrush}"
                                         Visibility="Collapsed">
                                     <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="16">
                                         <TextBlock Text="Отпустите файл"
                                                    FontSize="14"
                                                    FontWeight="SemiBold"
-                                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                                   Foreground="{DynamicResource TextPrimaryBrush}"
                                                    HorizontalAlignment="Center"/>
                                         <TextBlock Text="для установки обложки"
                                                    FontSize="12"
-                                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}"
                                                    HorizontalAlignment="Center"
                                                    Margin="0,4,0,0"/>
                                     </StackPanel>
@@ -196,7 +190,7 @@
                                     Visibility="Collapsed"
                                     Click="RemoveCoverButton_Click">
                                 <Path Data="M 0 0 L 8 8 M 8 0 L 0 8"
-                                      Stroke="{StaticResource DangerTextBrush}"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
                                       StrokeThickness="1.5"
                                       StrokeStartLineCap="Round"
                                       StrokeEndLineCap="Round"/>
@@ -205,7 +199,7 @@
 
                         <TextBlock Text="PNG, JPG, WEBP, BMP, GIF до 15 МБ"
                                    FontSize="11"
-                                   Foreground="{StaticResource TextMutedBrush}"
+                                   Foreground="{DynamicResource TextMutedBrush}"
                                    HorizontalAlignment="Center"
                                    Margin="0,8,0,0"/>
                     </StackPanel>
@@ -214,11 +208,10 @@
                     <ScrollViewer Grid.Column="2"
                                   VerticalScrollBarVisibility="Auto"
                                   HorizontalScrollBarVisibility="Disabled"
-                                  Padding="0,0,4,0">
+                                  Padding="0,0,6,0">
                         <StackPanel>
                             <TextBlock Text="Название книги *" Style="{StaticResource FieldLabelStyle}"/>
                             <TextBox x:Name="TitleTextBox"
-                                     Height="38"
                                      Margin="0,0,0,14"
                                      Tag="Например, Дюна"
                                      TextChanged="PreviewFields_Changed"/>
@@ -233,7 +226,6 @@
                                 <StackPanel Grid.Column="0">
                                     <TextBlock Text="Имя автора *" Style="{StaticResource FieldLabelStyle}"/>
                                     <TextBox x:Name="FirstNameTextBox"
-                                             Height="38"
                                              Tag="Фрэнк"
                                              TextChanged="PreviewFields_Changed"/>
                                 </StackPanel>
@@ -241,7 +233,6 @@
                                 <StackPanel Grid.Column="2">
                                     <TextBlock Text="Фамилия автора *" Style="{StaticResource FieldLabelStyle}"/>
                                     <TextBox x:Name="LastNameTextBox"
-                                             Height="38"
                                              Tag="Герберт"
                                              TextChanged="PreviewFields_Changed"/>
                                 </StackPanel>
@@ -257,14 +248,12 @@
                                 <StackPanel Grid.Column="0">
                                     <TextBlock Text="Жанр *" Style="{StaticResource FieldLabelStyle}"/>
                                     <ComboBox x:Name="GenreComboBox"
-                                              Height="38"
                                               SelectionChanged="GenreComboBox_SelectionChanged"/>
                                 </StackPanel>
 
                                 <StackPanel Grid.Column="2">
                                     <TextBlock Text="Год издания *" Style="{StaticResource FieldLabelStyle}"/>
                                     <TextBox x:Name="YearTextBox"
-                                             Height="38"
                                              Tag="2024"/>
                                 </StackPanel>
                             </Grid>
@@ -279,7 +268,6 @@
                                 <StackPanel Grid.Column="0">
                                     <TextBlock Text="Количество страниц *" Style="{StaticResource FieldLabelStyle}"/>
                                     <TextBox x:Name="PageCountTextBox"
-                                             Height="38"
                                              Tag="350"/>
                                 </StackPanel>
 
@@ -287,9 +275,8 @@
                                     <TextBlock Text="Оценка" Style="{StaticResource FieldLabelStyle}"/>
                                     <controls:SquircleBorder Height="38"
                                                              CornerRadius="10"
-                                                             CornerSmoothing="0.6"
-                                                             Background="{StaticResource SurfaceBrush}"
-                                                             BorderBrush="{StaticResource BorderBrush}"
+                                                             Background="{DynamicResource SurfaceBrush}"
+                                                             BorderBrush="{DynamicResource BorderBrush}"
                                                              BorderThickness="1"
                                                              Padding="10,0">
                                         <Grid>
@@ -307,7 +294,7 @@
                                                        Text="—"
                                                        FontSize="12"
                                                        FontWeight="Medium"
-                                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                                       Foreground="{DynamicResource TextSecondaryBrush}"
                                                        VerticalAlignment="Center"
                                                        Margin="8,0,0,0"/>
                                         </Grid>
@@ -323,9 +310,8 @@
                                      Tag="Краткое содержание, впечатления или личные заметки..."/>
 
                             <controls:SquircleBorder CornerRadius="12"
-                                                     CornerSmoothing="0.6"
-                                                     Background="{StaticResource CanvasBrush}"
-                                                     BorderBrush="{StaticResource BorderBrush}"
+                                                     Background="{DynamicResource CanvasBrush}"
+                                                     BorderBrush="{DynamicResource BorderBrush}"
                                                      BorderThickness="1"
                                                      Padding="14,10">
                                 <Grid>
@@ -337,10 +323,10 @@
                                         <TextBlock Text="Книга прочитана"
                                                    FontSize="13"
                                                    FontWeight="Medium"
-                                                   Foreground="{StaticResource TextPrimaryBrush}"/>
+                                                   Foreground="{DynamicResource TextPrimaryBrush}"/>
                                         <TextBlock Text="Учитывается в прогрессе чтения и подсчёте страниц"
                                                    FontSize="11.5"
-                                                   Foreground="{StaticResource TextMutedBrush}"
+                                                   Foreground="{DynamicResource TextMutedBrush}"
                                                    Margin="0,2,0,0"/>
                                     </StackPanel>
                                     <CheckBox x:Name="IsReadCheckBox"
@@ -358,16 +344,15 @@
                                          Grid.Row="2"
                                          Margin="0,12,0,0"
                                          CornerRadius="10"
-                                         CornerSmoothing="0.6"
-                                         Background="{StaticResource DangerBgBrush}"
-                                         BorderBrush="{StaticResource DangerBorderBrush}"
+                                         Background="{DynamicResource DangerBgBrush}"
+                                         BorderBrush="{DynamicResource DangerBorderBrush}"
                                          BorderThickness="1"
                                          Padding="12,8"
                                          Visibility="Collapsed">
                     <TextBlock x:Name="ValidationText"
                                Text=""
                                FontSize="12.5"
-                               Foreground="{StaticResource DangerTextBrush}"
+                               Foreground="{DynamicResource DangerTextBrush}"
                                TextWrapping="Wrap"/>
                 </controls:SquircleBorder>
 
@@ -375,7 +360,7 @@
                 <Grid Grid.Row="3" Margin="0,18,0,0">
                     <TextBlock Text="* обязательные поля"
                                FontSize="11.5"
-                               Foreground="{StaticResource TextMutedBrush}"
+                               Foreground="{DynamicResource TextMutedBrush}"
                                VerticalAlignment="Center"/>
 
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">

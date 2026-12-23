@@ -14,17 +14,15 @@
         KeyDown="Window_KeyDown">
 
     <Grid Margin="16">
-        <controls:SquircleBorder Background="{StaticResource SurfaceBrush}"
+        <controls:SquircleBorder Background="{DynamicResource SurfaceBrush}"
                                  CornerRadius="18"
-                                 CornerSmoothing="0.6"
-                                 Effect="{StaticResource FloatingShadow}"
+                                 Effect="{DynamicResource FloatingShadow}"
                                  IsHitTestVisible="False"/>
 
         <controls:SquircleBorder Background="Transparent"
-                                 BorderBrush="{StaticResource BorderBrush}"
+                                 BorderBrush="{DynamicResource BorderBrush}"
                                  BorderThickness="1"
                                  CornerRadius="18"
-                                 CornerSmoothing="0.6"
                                  Padding="24,22,24,20">
             <StackPanel>
                 <StackPanel Background="Transparent"
@@ -35,13 +33,13 @@
                                FontFamily="{StaticResource EditorialFontFamily}"
                                FontSize="19"
                                FontWeight="Bold"
-                               Foreground="{StaticResource TextPrimaryBrush}"
+                               Foreground="{DynamicResource TextPrimaryBrush}"
                                TextWrapping="Wrap"/>
 
                     <TextBlock x:Name="DialogSubtitleText"
                                Text=""
                                FontSize="12.5"
-                               Foreground="{StaticResource TextMutedBrush}"
+                               Foreground="{DynamicResource TextMutedBrush}"
                                Visibility="Collapsed"
                                Margin="0,3,0,0"/>
                 </StackPanel>
@@ -50,7 +48,7 @@
                            Text=""
                            FontSize="13.5"
                            LineHeight="20"
-                           Foreground="{StaticResource TextSecondaryBrush}"
+                           Foreground="{DynamicResource TextSecondaryBrush}"
                            TextWrapping="Wrap"
                            Margin="0,0,0,22"/>
 

@@ -2,16 +2,19 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="clr-namespace:BookCatalog.Controls">
-    <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="Colors.xaml"/>
-    </ResourceDictionary.MergedDictionaries>
 
     <!-- ===================================================================== -->
-    <!--  БАЗОВЫЕ СТИЛИ ОКНА И ТЕКСТА                                          -->
+    <!--  ТИПОГРАФИКА (не зависит от выбранной цветовой темы)                  -->
+    <!-- ===================================================================== -->
+    <FontFamily x:Key="AppFontFamily">Segoe UI Variable Text, Segoe UI</FontFamily>
+    <FontFamily x:Key="EditorialFontFamily">Georgia, Cambria, Times New Roman</FontFamily>
+
+    <!-- ===================================================================== -->
+    <!--  БАЗОВЫЕ СТИЛИ ОКНА, ТЕКСТА И МЕТКИ СТАТУСА                           -->
     <!-- ===================================================================== -->
     <Style TargetType="Window">
-        <Setter Property="Background" Value="{StaticResource CanvasBrush}"/>
-        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource CanvasBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
         <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
         <Setter Property="FontSize" Value="13"/>
         <Setter Property="UseLayoutRounding" Value="True"/>
@@ -25,10 +28,31 @@
     </Style>
 
     <Style x:Key="FieldLabelStyle" TargetType="TextBlock">
-        <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
         <Setter Property="FontSize" Value="12"/>
         <Setter Property="FontWeight" Value="Medium"/>
         <Setter Property="Margin" Value="0,0,0,6"/>
+    </Style>
+
+    <Style x:Key="ReadStatusTextStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsRead}" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource StatusReadTextBrush}"/>
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="ReadStatusBadgeStyle" TargetType="controls:SquircleBorder">
+        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="Padding" Value="9,4"/>
+        <Setter Property="Background" Value="{DynamicResource SurfaceSubtleBrush}"/>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsRead}" Value="True">
+                <Setter Property="Background" Value="{DynamicResource StatusReadBgBrush}"/>
+            </DataTrigger>
+        </Style.Triggers>
     </Style>
 
     <!-- ===================================================================== -->
@@ -54,16 +78,15 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Thumb">
                     <controls:SquircleBorder x:Name="ThumbShape"
-                                             Background="#D5D0C7"
+                                             Background="{DynamicResource ScrollThumbBrush}"
                                              CornerRadius="3"
-                                             CornerSmoothing="0.6"
                                              Margin="1"/>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="ThumbShape" Property="Background" Value="#B2ACA1"/>
+                            <Setter TargetName="ThumbShape" Property="Background" Value="{DynamicResource ScrollThumbHoverBrush}"/>
                         </Trigger>
                         <Trigger Property="IsDragging" Value="True">
-                            <Setter TargetName="ThumbShape" Property="Background" Value="#8E887E"/>
+                            <Setter TargetName="ThumbShape" Property="Background" Value="{DynamicResource ScrollThumbDragBrush}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -128,19 +151,22 @@
     </Style>
 
     <!-- ===================================================================== -->
-    <!--  ПОЛЯ ВВОДА (ОДНОСТРОЧНОЕ И МНОГОСТРОЧНОЕ)                            -->
+    <!--  ПОЛЯ ВВОДА (единая линия текста 13 DIP без двойного Padding)         -->
     <!-- ===================================================================== -->
     <Style TargetType="{x:Type TextBox}">
-        <Setter Property="Background" Value="{StaticResource SurfaceBrush}"/>
-        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="Padding" Value="12,0"/>
-        <Setter Property="CaretBrush" Value="{StaticResource TextPrimaryBrush}"/>
-        <Setter Property="SelectionBrush" Value="#D6D1C7"/>
-        <Setter Property="SelectionTextBrush" Value="{StaticResource TextPrimaryBrush}"/>
+        <!-- 1 (рамка) + 10 (Padding) + 2 (внутренний отступ каретки TextBoxView) = 13 DIP -->
+        <Setter Property="Padding" Value="10,0"/>
+        <Setter Property="Height" Value="38"/>
+        <Setter Property="CaretBrush" Value="{DynamicResource TextPrimaryBrush}"/>
+        <Setter Property="SelectionBrush" Value="{DynamicResource SelectionBrush}"/>
+        <Setter Property="SelectionTextBrush" Value="{DynamicResource TextPrimaryBrush}"/>
         <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
         <Setter Property="FontSize" Value="13"/>
+        <Setter Property="HorizontalContentAlignment" Value="Left"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Template">
@@ -150,23 +176,26 @@
                                              Background="{TemplateBinding Background}"
                                              BorderBrush="{TemplateBinding BorderBrush}"
                                              BorderThickness="1"
-                                             CornerRadius="10"
-                                             CornerSmoothing="0.6">
+                                             CornerRadius="10">
                         <Grid>
+                            <!-- Padding передаётся ровно один раз в ScrollViewer.Padding (не дублируется в Margin) -->
                             <ScrollViewer x:Name="PART_ContentHost"
-                                          Margin="{TemplateBinding Padding}"
+                                          Margin="0"
+                                          Padding="{TemplateBinding Padding}"
                                           VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
                                           HorizontalScrollBarVisibility="Hidden"
                                           VerticalScrollBarVisibility="Hidden"
                                           Focusable="False"/>
 
+                            <!-- +2 DIP слева и справа точно совпадают с встроенным полем TextBoxView -->
                             <TextBlock x:Name="PlaceholderText"
                                        Text="{TemplateBinding Tag}"
-                                       Foreground="{StaticResource TextMutedBrush}"
+                                       Foreground="{DynamicResource TextMutedBrush}"
                                        Margin="{TemplateBinding Padding}"
-                                       Padding="2,0,0,0"
+                                       Padding="2,0,2,0"
                                        VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                                       HorizontalAlignment="Left"
+                                       HorizontalAlignment="Stretch"
+                                       TextTrimming="CharacterEllipsis"
                                        IsHitTestVisible="False"
                                        Visibility="Collapsed"
                                        FontSize="{TemplateBinding FontSize}"/>
@@ -180,10 +209,10 @@
                             <Setter TargetName="PlaceholderText" Property="Visibility" Value="Visible"/>
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="RootFrame" Property="BorderBrush" Value="{StaticResource BorderStrongBrush}"/>
+                            <Setter TargetName="RootFrame" Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}"/>
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="RootFrame" Property="BorderBrush" Value="{StaticResource BorderActiveBrush}"/>
+                            <Setter TargetName="RootFrame" Property="BorderBrush" Value="{DynamicResource BorderActiveBrush}"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="RootFrame" Property="Opacity" Value="0.5"/>
@@ -197,8 +226,9 @@
     <Style x:Key="MultilineTextBoxStyle" TargetType="{x:Type TextBox}" BasedOn="{StaticResource {x:Type TextBox}}">
         <Setter Property="AcceptsReturn" Value="True"/>
         <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="Height" Value="Auto"/>
         <Setter Property="VerticalContentAlignment" Value="Top"/>
-        <Setter Property="Padding" Value="12,10"/>
+        <Setter Property="Padding" Value="10,10"/>
         <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
         <Setter Property="Template">
             <Setter.Value>
@@ -207,21 +237,23 @@
                                              Background="{TemplateBinding Background}"
                                              BorderBrush="{TemplateBinding BorderBrush}"
                                              BorderThickness="1"
-                                             CornerRadius="10"
-                                             CornerSmoothing="0.6">
+                                             CornerRadius="10">
                         <Grid>
                             <ScrollViewer x:Name="PART_ContentHost"
-                                          Margin="{TemplateBinding Padding}"
+                                          Margin="0"
+                                          Padding="{TemplateBinding Padding}"
+                                          VerticalAlignment="Stretch"
                                           VerticalScrollBarVisibility="Auto"
                                           HorizontalScrollBarVisibility="Disabled"
                                           Focusable="False"/>
 
                             <TextBlock x:Name="PlaceholderText"
                                        Text="{TemplateBinding Tag}"
-                                       Foreground="{StaticResource TextMutedBrush}"
-                                       Margin="14,10,14,10"
+                                       Foreground="{DynamicResource TextMutedBrush}"
+                                       Margin="{TemplateBinding Padding}"
+                                       Padding="2,0,2,0"
                                        VerticalAlignment="Top"
-                                       HorizontalAlignment="Left"
+                                       HorizontalAlignment="Stretch"
                                        TextWrapping="Wrap"
                                        IsHitTestVisible="False"
                                        Visibility="Collapsed"
@@ -236,10 +268,13 @@
                             <Setter TargetName="PlaceholderText" Property="Visibility" Value="Visible"/>
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="RootFrame" Property="BorderBrush" Value="{StaticResource BorderStrongBrush}"/>
+                            <Setter TargetName="RootFrame" Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}"/>
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="RootFrame" Property="BorderBrush" Value="{StaticResource BorderActiveBrush}"/>
+                            <Setter TargetName="RootFrame" Property="BorderBrush" Value="{DynamicResource BorderActiveBrush}"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="RootFrame" Property="Opacity" Value="0.5"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -248,15 +283,14 @@
     </Style>
 
     <!-- ===================================================================== -->
-    <!--  ВЫПАДАЮЩИЙ СПИСОК                                                    -->
+    <!--  ВЫПАДАЮЩИЙ СПИСОК (та же линия текста 13 DIP, ровная ширина списка)  -->
     <!-- ===================================================================== -->
     <ControlTemplate x:Key="ComboBoxToggleTemplate" TargetType="ToggleButton">
         <controls:SquircleBorder x:Name="ToggleFrame"
                                  Background="{TemplateBinding Background}"
                                  BorderBrush="{TemplateBinding BorderBrush}"
                                  BorderThickness="1"
-                                 CornerRadius="10"
-                                 CornerSmoothing="0.6">
+                                 CornerRadius="10">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -265,7 +299,7 @@
                 <Path x:Name="Chevron"
                       Grid.Column="1"
                       Data="M 0 0 L 4 4 L 8 0"
-                      Stroke="{StaticResource TextSecondaryBrush}"
+                      Stroke="{DynamicResource TextSecondaryBrush}"
                       StrokeThickness="1.4"
                       StrokeStartLineCap="Round"
                       StrokeEndLineCap="Round"
@@ -276,22 +310,23 @@
         </controls:SquircleBorder>
         <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="ToggleFrame" Property="BorderBrush" Value="{StaticResource BorderStrongBrush}"/>
-                <Setter TargetName="Chevron" Property="Stroke" Value="{StaticResource TextPrimaryBrush}"/>
+                <Setter TargetName="ToggleFrame" Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}"/>
+                <Setter TargetName="Chevron" Property="Stroke" Value="{DynamicResource TextPrimaryBrush}"/>
             </Trigger>
             <Trigger Property="IsChecked" Value="True">
-                <Setter TargetName="ToggleFrame" Property="BorderBrush" Value="{StaticResource BorderActiveBrush}"/>
-                <Setter TargetName="Chevron" Property="Stroke" Value="{StaticResource TextPrimaryBrush}"/>
+                <Setter TargetName="ToggleFrame" Property="BorderBrush" Value="{DynamicResource BorderActiveBrush}"/>
+                <Setter TargetName="Chevron" Property="Stroke" Value="{DynamicResource TextPrimaryBrush}"/>
             </Trigger>
         </ControlTemplate.Triggers>
     </ControlTemplate>
 
     <Style TargetType="{x:Type ComboBox}">
-        <Setter Property="Background" Value="{StaticResource SurfaceBrush}"/>
-        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="Padding" Value="12,0"/>
+        <Setter Property="Height" Value="38"/>
         <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
         <Setter Property="FontSize" Value="13"/>
         <Setter Property="Cursor" Value="Hand"/>
@@ -326,25 +361,24 @@
                                AllowsTransparency="True"
                                Focusable="False"
                                PopupAnimation="Fade">
-                            <Grid Margin="6,2,10,12"
-                                  MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
-                                <controls:SquircleBorder Background="{StaticResource SurfaceBrush}"
-                                                         CornerRadius="12"
-                                                         CornerSmoothing="0.6"
-                                                         Effect="{StaticResource FloatingShadow}"
-                                                         IsHitTestVisible="False"/>
-                                <controls:SquircleBorder Background="Transparent"
-                                                         BorderBrush="{StaticResource BorderBrush}"
-                                                         BorderThickness="1"
-                                                         CornerRadius="12"
-                                                         CornerSmoothing="0.6"
-                                                         Padding="4">
-                                    <ScrollViewer MaxHeight="260"
-                                                  VerticalScrollBarVisibility="Auto"
-                                                  SnapsToDevicePixels="True">
-                                        <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
-                                    </ScrollViewer>
-                                </controls:SquircleBorder>
+                            <Grid Margin="6,2,10,12">
+                                <Grid MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
+                                    <controls:SquircleBorder Background="{DynamicResource SurfaceBrush}"
+                                                             CornerRadius="12"
+                                                             Effect="{DynamicResource FloatingShadow}"
+                                                             IsHitTestVisible="False"/>
+                                    <controls:SquircleBorder Background="Transparent"
+                                                             BorderBrush="{DynamicResource BorderBrush}"
+                                                             BorderThickness="1"
+                                                             CornerRadius="12"
+                                                             Padding="4">
+                                        <ScrollViewer MaxHeight="260"
+                                                      VerticalScrollBarVisibility="Auto"
+                                                      SnapsToDevicePixels="True">
+                                            <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
+                                        </ScrollViewer>
+                                    </controls:SquircleBorder>
+                                </Grid>
                             </Grid>
                         </Popup>
                     </Grid>
@@ -360,10 +394,11 @@
 
     <Style TargetType="{x:Type ComboBoxItem}">
         <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
         <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
         <Setter Property="FontSize" Value="13"/>
-        <Setter Property="Padding" Value="10,7"/>
+        <!-- 1 (рамка списка) + 4 (отступ списка) + 8 (отступ пункта) = 13 DIP -->
+        <Setter Property="Padding" Value="8,7"/>
         <Setter Property="Margin" Value="0,1"/>
         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
         <Setter Property="Cursor" Value="Hand"/>
@@ -373,16 +408,15 @@
                     <controls:SquircleBorder x:Name="ItemFrame"
                                              Background="{TemplateBinding Background}"
                                              CornerRadius="8"
-                                             CornerSmoothing="0.6"
                                              Padding="{TemplateBinding Padding}">
                         <ContentPresenter VerticalAlignment="Center"/>
                     </controls:SquircleBorder>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsHighlighted" Value="True">
-                            <Setter TargetName="ItemFrame" Property="Background" Value="{StaticResource SurfaceHoverBrush}"/>
+                            <Setter TargetName="ItemFrame" Property="Background" Value="{DynamicResource SurfaceHoverBrush}"/>
                         </Trigger>
                         <Trigger Property="IsSelected" Value="True">
-                            <Setter TargetName="ItemFrame" Property="Background" Value="{StaticResource SurfaceSelectedBrush}"/>
+                            <Setter TargetName="ItemFrame" Property="Background" Value="{DynamicResource SurfaceSelectedBrush}"/>
                             <Setter Property="FontWeight" Value="Medium"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
@@ -395,9 +429,9 @@
     <!--  КНОПКИ                                                               -->
     <!-- ===================================================================== -->
     <Style x:Key="PrimaryButton" TargetType="Button">
-        <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
-        <Setter Property="Foreground" Value="{StaticResource AccentTextBrush}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
         <Setter Property="Padding" Value="16,0"/>
         <Setter Property="Height" Value="38"/>
         <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
@@ -413,19 +447,18 @@
                                              BorderBrush="{TemplateBinding BorderBrush}"
                                              BorderThickness="1"
                                              CornerRadius="10"
-                                             CornerSmoothing="0.6"
                                              Padding="{TemplateBinding Padding}">
                         <ContentPresenter HorizontalAlignment="Center"
                                           VerticalAlignment="Center"/>
                     </controls:SquircleBorder>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="BtnFrame" Property="Background" Value="{StaticResource AccentHoverBrush}"/>
-                            <Setter TargetName="BtnFrame" Property="BorderBrush" Value="{StaticResource AccentHoverBrush}"/>
+                            <Setter TargetName="BtnFrame" Property="Background" Value="{DynamicResource AccentHoverBrush}"/>
+                            <Setter TargetName="BtnFrame" Property="BorderBrush" Value="{DynamicResource AccentHoverBrush}"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="BtnFrame" Property="Background" Value="{StaticResource AccentPressedBrush}"/>
-                            <Setter TargetName="BtnFrame" Property="BorderBrush" Value="{StaticResource AccentPressedBrush}"/>
+                            <Setter TargetName="BtnFrame" Property="Background" Value="{DynamicResource AccentPressedBrush}"/>
+                            <Setter TargetName="BtnFrame" Property="BorderBrush" Value="{DynamicResource AccentPressedBrush}"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Opacity" Value="0.45"/>
@@ -437,9 +470,9 @@
     </Style>
 
     <Style x:Key="SecondaryButton" TargetType="Button">
-        <Setter Property="Background" Value="{StaticResource SurfaceBrush}"/>
-        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
         <Setter Property="Padding" Value="14,0"/>
         <Setter Property="Height" Value="38"/>
         <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
@@ -455,18 +488,17 @@
                                              BorderBrush="{TemplateBinding BorderBrush}"
                                              BorderThickness="1"
                                              CornerRadius="10"
-                                             CornerSmoothing="0.6"
                                              Padding="{TemplateBinding Padding}">
                         <ContentPresenter HorizontalAlignment="Center"
                                           VerticalAlignment="Center"/>
                     </controls:SquircleBorder>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="BtnFrame" Property="Background" Value="{StaticResource SurfaceHoverBrush}"/>
-                            <Setter TargetName="BtnFrame" Property="BorderBrush" Value="{StaticResource BorderStrongBrush}"/>
+                            <Setter TargetName="BtnFrame" Property="Background" Value="{DynamicResource SurfaceHoverBrush}"/>
+                            <Setter TargetName="BtnFrame" Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="BtnFrame" Property="Background" Value="{StaticResource SurfaceSelectedBrush}"/>
+                            <Setter TargetName="BtnFrame" Property="Background" Value="{DynamicResource SurfaceSelectedBrush}"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Opacity" Value="0.45"/>
@@ -478,9 +510,9 @@
     </Style>
 
     <Style x:Key="DangerButton" TargetType="Button">
-        <Setter Property="Background" Value="{StaticResource DangerBgBrush}"/>
-        <Setter Property="Foreground" Value="{StaticResource DangerTextBrush}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource DangerBorderBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource DangerBgBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource DangerTextBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource DangerBorderBrush}"/>
         <Setter Property="Padding" Value="14,0"/>
         <Setter Property="Height" Value="38"/>
         <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
@@ -496,17 +528,16 @@
                                              BorderBrush="{TemplateBinding BorderBrush}"
                                              BorderThickness="1"
                                              CornerRadius="10"
-                                             CornerSmoothing="0.6"
                                              Padding="{TemplateBinding Padding}">
                         <ContentPresenter HorizontalAlignment="Center"
                                           VerticalAlignment="Center"/>
                     </controls:SquircleBorder>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="BtnFrame" Property="Background" Value="{StaticResource DangerBgHoverBrush}"/>
+                            <Setter TargetName="BtnFrame" Property="Background" Value="{DynamicResource DangerBgHoverBrush}"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Opacity" Value="0.8"/>
+                            <Setter Property="Opacity" Value="0.82"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Opacity" Value="0.45"/>
@@ -519,7 +550,7 @@
 
     <Style x:Key="IconButton" TargetType="Button">
         <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
@@ -528,18 +559,17 @@
                 <ControlTemplate TargetType="Button">
                     <controls:SquircleBorder x:Name="IconFrame"
                                              Background="{TemplateBinding Background}"
-                                             CornerRadius="7"
-                                             CornerSmoothing="0.6">
+                                             CornerRadius="7">
                         <ContentPresenter HorizontalAlignment="Center"
                                           VerticalAlignment="Center"/>
                     </controls:SquircleBorder>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="IconFrame" Property="Background" Value="{StaticResource SurfaceHoverBrush}"/>
-                            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+                            <Setter TargetName="IconFrame" Property="Background" Value="{DynamicResource SurfaceHoverBrush}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="IconFrame" Property="Background" Value="{StaticResource SurfaceSelectedBrush}"/>
+                            <Setter TargetName="IconFrame" Property="Background" Value="{DynamicResource SurfaceSelectedBrush}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -547,12 +577,12 @@
         </Setter>
     </Style>
 
-    <!-- Кнопки управления окном -->
+    <!-- Кнопки заголовка окна -->
     <Style x:Key="WindowControlButton" TargetType="Button">
         <Setter Property="Width" Value="36"/>
         <Setter Property="Height" Value="28"/>
         <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Template">
@@ -560,18 +590,17 @@
                 <ControlTemplate TargetType="Button">
                     <controls:SquircleBorder x:Name="ChromeBtn"
                                              Background="{TemplateBinding Background}"
-                                             CornerRadius="7"
-                                             CornerSmoothing="0.6">
+                                             CornerRadius="7">
                         <ContentPresenter HorizontalAlignment="Center"
                                           VerticalAlignment="Center"/>
                     </controls:SquircleBorder>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="ChromeBtn" Property="Background" Value="{StaticResource SurfaceSelectedBrush}"/>
-                            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+                            <Setter TargetName="ChromeBtn" Property="Background" Value="{DynamicResource SurfaceSelectedBrush}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="ChromeBtn" Property="Background" Value="{StaticResource BorderBrush}"/>
+                            <Setter TargetName="ChromeBtn" Property="Background" Value="{DynamicResource BorderBrush}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -585,18 +614,18 @@
                 <ControlTemplate TargetType="Button">
                     <controls:SquircleBorder x:Name="ChromeBtn"
                                              Background="{TemplateBinding Background}"
-                                             CornerRadius="7"
-                                             CornerSmoothing="0.6">
+                                             CornerRadius="7">
                         <ContentPresenter HorizontalAlignment="Center"
                                           VerticalAlignment="Center"/>
                     </controls:SquircleBorder>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="ChromeBtn" Property="Background" Value="#DC2626"/>
-                            <Setter Property="Foreground" Value="#FFFFFF"/>
+                            <Setter TargetName="ChromeBtn" Property="Background" Value="{DynamicResource WindowCloseHoverBrush}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource WindowCloseHoverTextBrush}"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="ChromeBtn" Property="Background" Value="#B91C1C"/>
+                            <Setter TargetName="ChromeBtn" Property="Background" Value="{DynamicResource WindowClosePressedBrush}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource WindowCloseHoverTextBrush}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -608,7 +637,7 @@
     <!--  СЕГМЕНТИРОВАННЫЙ ПЕРЕКЛЮЧАТЕЛЬ (ФИЛЬТР СТАТУСА И РЕЖИМ ВИДА)         -->
     <!-- ===================================================================== -->
     <Style x:Key="SegmentedItemStyle" TargetType="RadioButton">
-        <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
         <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
         <Setter Property="FontSize" Value="12.5"/>
         <Setter Property="FontWeight" Value="Medium"/>
@@ -623,19 +652,18 @@
                                              BorderBrush="Transparent"
                                              BorderThickness="1"
                                              CornerRadius="8"
-                                             CornerSmoothing="0.6"
                                              Padding="{TemplateBinding Padding}">
                         <ContentPresenter HorizontalAlignment="Center"
                                           VerticalAlignment="Center"/>
                     </controls:SquircleBorder>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="PillFrame" Property="Background" Value="{StaticResource SurfaceBrush}"/>
-                            <Setter TargetName="PillFrame" Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
-                            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+                            <Setter TargetName="PillFrame" Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+                            <Setter TargetName="PillFrame" Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -647,7 +675,7 @@
     <!--  ФЛАЖОК И ПЕРЕКЛЮЧАТЕЛЬ                                               -->
     <!-- ===================================================================== -->
     <Style TargetType="CheckBox">
-        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
         <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
         <Setter Property="FontSize" Value="13"/>
         <Setter Property="Cursor" Value="Hand"/>
@@ -660,13 +688,12 @@
                                                  Width="18"
                                                  Height="18"
                                                  CornerRadius="5"
-                                                 CornerSmoothing="0.6"
-                                                 Background="{StaticResource SurfaceBrush}"
-                                                 BorderBrush="{StaticResource BorderStrongBrush}"
+                                                 Background="{DynamicResource SurfaceBrush}"
+                                                 BorderBrush="{DynamicResource BorderStrongBrush}"
                                                  BorderThickness="1">
                             <Path x:Name="CheckMark"
                                   Data="M 3 8 L 6.5 11.5 L 13 4.5"
-                                  Stroke="#FFFFFF"
+                                  Stroke="{DynamicResource CheckMarkBrush}"
                                   StrokeThickness="1.8"
                                   StrokeStartLineCap="Round"
                                   StrokeEndLineCap="Round"
@@ -682,11 +709,11 @@
                             <Setter TargetName="Label" Property="Visibility" Value="Collapsed"/>
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource BorderActiveBrush}"/>
+                            <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource BorderActiveBrush}"/>
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Box" Property="Background" Value="{StaticResource AccentBrush}"/>
-                            <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                            <Setter TargetName="Box" Property="Background" Value="{DynamicResource AccentBrush}"/>
+                            <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
                             <Setter TargetName="CheckMark" Property="Visibility" Value="Visible"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
@@ -696,7 +723,7 @@
     </Style>
 
     <Style x:Key="ToggleSwitchStyle" TargetType="CheckBox">
-        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
         <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
         <Setter Property="FontSize" Value="13"/>
         <Setter Property="Cursor" Value="Hand"/>
@@ -709,16 +736,14 @@
                                                  Width="40"
                                                  Height="22"
                                                  CornerRadius="11"
-                                                 CornerSmoothing="0.6"
-                                                 Background="#DDD9D1"
+                                                 Background="{DynamicResource ToggleTrackOffBrush}"
                                                  Padding="2">
                             <controls:SquircleBorder x:Name="Knob"
                                                      Width="18"
                                                      Height="18"
                                                      CornerRadius="9"
-                                                     CornerSmoothing="0.6"
                                                      HorizontalAlignment="Left"
-                                                     Background="#FFFFFF"/>
+                                                     Background="{DynamicResource ToggleKnobBrush}"/>
                         </controls:SquircleBorder>
                         <ContentPresenter x:Name="ContentSite"
                                           Margin="10,0,0,0"
@@ -729,7 +754,8 @@
                             <Setter TargetName="ContentSite" Property="Visibility" Value="Collapsed"/>
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Track" Property="Background" Value="{StaticResource AccentBrush}"/>
+                            <Setter TargetName="Track" Property="Background" Value="{DynamicResource AccentBrush}"/>
+                            <Setter TargetName="Knob" Property="Background" Value="{DynamicResource AccentTextBrush}"/>
                             <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
@@ -743,8 +769,8 @@
     <!-- ===================================================================== -->
     <Style x:Key="FlatProgressBarStyle" TargetType="ProgressBar">
         <Setter Property="Height" Value="4"/>
-        <Setter Property="Background" Value="#E6E3DC"/>
-        <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource ProgressTrackBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="Template">
             <Setter.Value>
@@ -752,13 +778,11 @@
                     <Grid>
                         <controls:SquircleBorder x:Name="PART_Track"
                                                  Background="{TemplateBinding Background}"
-                                                 CornerRadius="2"
-                                                 CornerSmoothing="0.6"/>
+                                                 CornerRadius="2"/>
                         <controls:SquircleBorder x:Name="PART_Indicator"
                                                  HorizontalAlignment="Left"
                                                  Background="{TemplateBinding Foreground}"
-                                                 CornerRadius="2"
-                                                 CornerSmoothing="0.6"/>
+                                                 CornerRadius="2"/>
                     </Grid>
                 </ControlTemplate>
             </Setter.Value>
@@ -770,13 +794,11 @@
     <!-- ===================================================================== -->
     <Style TargetType="DataGrid">
         <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="RowBackground" Value="Transparent"/>
         <Setter Property="AlternatingRowBackground" Value="Transparent"/>
         <Setter Property="GridLinesVisibility" Value="None"/>
-        <Setter Property="HorizontalGridLinesBrush" Value="#ECE9E2"/>
-        <Setter Property="VerticalGridLinesBrush" Value="Transparent"/>
         <Setter Property="HeadersVisibility" Value="Column"/>
         <Setter Property="CanUserAddRows" Value="False"/>
         <Setter Property="CanUserResizeRows" Value="False"/>
@@ -786,14 +808,14 @@
     </Style>
 
     <Style TargetType="DataGridColumnHeader">
-        <Setter Property="Background" Value="{StaticResource CanvasBrush}"/>
-        <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource CanvasBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
         <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
         <Setter Property="FontSize" Value="12"/>
         <Setter Property="FontWeight" Value="Medium"/>
         <Setter Property="Padding" Value="12,10"/>
         <Setter Property="BorderThickness" Value="0,0,0,1"/>
-        <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Template">
             <Setter.Value>
@@ -809,15 +831,15 @@
                                   Visibility="Collapsed"
                                   Margin="6,1,0,0"
                                   Data="M 0 4 L 3.5 0 L 7 4"
-                                  Stroke="{StaticResource TextPrimaryBrush}"
+                                  Stroke="{DynamicResource TextPrimaryBrush}"
                                   StrokeThickness="1.3"
                                   VerticalAlignment="Center"/>
                         </StackPanel>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="HeaderBorder" Property="Background" Value="{StaticResource SurfaceSubtleBrush}"/>
-                            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+                            <Setter TargetName="HeaderBorder" Property="Background" Value="{DynamicResource SurfaceSubtleBrush}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
                         </Trigger>
                         <Trigger Property="SortDirection" Value="Ascending">
                             <Setter TargetName="SortArrow" Property="Visibility" Value="Visible"/>
@@ -836,7 +858,7 @@
     <Style TargetType="DataGridCell">
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="BorderThickness" Value="0"/>
-        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
         <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Template">
             <Setter.Value>
@@ -850,7 +872,7 @@
     </Style>
 
     <Style TargetType="DataGridRow">
-        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="MinHeight" Value="56"/>
@@ -859,22 +881,21 @@
             <Setter.Value>
                 <ControlTemplate TargetType="DataGridRow">
                     <Border x:Name="RowBottomRule"
-                            BorderBrush="#ECE9E2"
+                            BorderBrush="{DynamicResource RowDividerBrush}"
                             BorderThickness="0,0,0,1"
                             Padding="4,2">
                         <controls:SquircleBorder x:Name="RowFrame"
                                                  Background="{TemplateBinding Background}"
-                                                 CornerRadius="10"
-                                                 CornerSmoothing="0.6">
+                                                 CornerRadius="10">
                             <DataGridCellsPresenter/>
                         </controls:SquircleBorder>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="RowFrame" Property="Background" Value="{StaticResource SurfaceHoverBrush}"/>
+                            <Setter TargetName="RowFrame" Property="Background" Value="{DynamicResource SurfaceHoverBrush}"/>
                         </Trigger>
                         <Trigger Property="IsSelected" Value="True">
-                            <Setter TargetName="RowFrame" Property="Background" Value="{StaticResource SurfaceSelectedBrush}"/>
+                            <Setter TargetName="RowFrame" Property="Background" Value="{DynamicResource SurfaceSelectedBrush}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -886,8 +907,8 @@
     <!--  ВСПЛЫВАЮЩИЕ ПОДСКАЗКИ                                                -->
     <!-- ===================================================================== -->
     <Style TargetType="{x:Type ToolTip}">
-        <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
-        <Setter Property="Foreground" Value="{StaticResource AccentTextBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}"/>
         <Setter Property="Padding" Value="10,6"/>
         <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
         <Setter Property="FontSize" Value="12"/>
@@ -896,7 +917,6 @@
                 <ControlTemplate TargetType="{x:Type ToolTip}">
                     <controls:SquircleBorder Background="{TemplateBinding Background}"
                                              CornerRadius="8"
-                                             CornerSmoothing="0.6"
                                              Padding="{TemplateBinding Padding}">
                         <ContentPresenter/>
                     </controls:SquircleBorder>

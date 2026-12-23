@@ -76,6 +76,15 @@ namespace BookCatalog.Views
             UpdateStarVisuals();
             UpdateCoverPreview();
             UpdatePlaceholderText();
+
+            ThemeService.Instance.ThemeChanged += OnThemeChanged;
+            Closed += (_, _) => ThemeService.Instance.ThemeChanged -= OnThemeChanged;
+        }
+
+        private void OnThemeChanged(object? sender, AppTheme theme)
+        {
+            UpdateStarVisuals();
+            UpdatePlaceholderText();
         }
 
         private void PopulateGenres()
@@ -165,12 +174,14 @@ namespace BookCatalog.Views
             string title = TitleTextBox.Text.Trim();
             string author = $"{FirstNameTextBox.Text.Trim()} {LastNameTextBox.Text.Trim()}".Trim();
             string genre = GenreComboBox.SelectedItem?.ToString() ?? "Другое";
-            GenrePalette palette = GenrePalette.Get(genre);
+            GenrePalette palette = GenrePalette.Get(genre, ThemeService.Instance.CurrentTheme);
 
             PreviewTitleText.Text = string.IsNullOrEmpty(title) ? "Название книги" : title;
             PreviewTitleText.Foreground = palette.CoverInk;
+            PreviewDivider.Fill = palette.CoverInk;
             PreviewAuthorText.Text = string.IsNullOrEmpty(author) ? "Автор" : author;
             PreviewAuthorText.Foreground = palette.CoverMutedInk;
+            PreviewHintText.Foreground = palette.CoverMutedInk;
             CoverDropZone.Background = palette.CoverFill;
         }
 

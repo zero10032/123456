@@ -32,8 +32,8 @@ namespace BookCatalog.Views
         {
             InitializeComponent();
 
-            // Настраиваем светлую системную рамку и скругление углов окна на Windows 11.
-            WindowChromeHelper.ApplyLightChrome(this);
+            // Настраиваем системную рамку и скругление углов окна в соответствии с активной темой.
+            WindowChromeHelper.ApplyChrome(this, ThemeService.Instance.IsDark);
 
             var storage = new JsonBookStorage();
             CoverImageService.DataDirectory = storage.DataDirectory;
@@ -698,6 +698,9 @@ namespace BookCatalog.Views
                 DragMove();
             }
         }
+
+        private void ThemeToggleButton_Click(object sender, RoutedEventArgs e)
+            => ThemeService.Instance.ToggleTheme();
 
         private void MinimizeButton_Click(object sender, RoutedEventArgs e)
             => WindowState = WindowState.Minimized;

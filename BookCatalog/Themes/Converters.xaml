@@ -8,12 +8,6 @@
     <conv:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
     <conv:NullOrEmptyToVisibilityConverter x:Key="NullOrEmptyToVisibilityConverter"/>
     <conv:RatingToStarsStringConverter x:Key="RatingToStarsStringConverter"/>
-    <conv:ReadStatusToForegroundConverter x:Key="ReadStatusToForegroundConverter"/>
-    <conv:ReadStatusToBackgroundConverter x:Key="ReadStatusToBackgroundConverter"/>
-    <conv:GenreToCoverFillConverter x:Key="GenreToCoverFillConverter"/>
-    <conv:GenreToCoverInkConverter x:Key="GenreToCoverInkConverter"/>
-    <conv:GenreToCoverMutedInkConverter x:Key="GenreToCoverMutedInkConverter"/>
-    <conv:GenreToTagBackgroundConverter x:Key="GenreToTagBackgroundConverter"/>
-    <conv:GenreToTagForegroundConverter x:Key="GenreToTagForegroundConverter"/>
+    <conv:GenreBrushConverter x:Key="GenreBrushConverter"/>
 
 </ResourceDictionary>

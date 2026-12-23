@@ -4,6 +4,7 @@ using System.IO;
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
+using BookCatalog.Helpers;
 using BookCatalog.Interfaces;
 using BookCatalog.Models;
 
@@ -87,12 +88,7 @@ namespace BookCatalog.Data
             Directory.CreateDirectory(DataDirectory);
 
             string json = JsonSerializer.Serialize(books, _options);
-            string tempPath = _filePath + ".tmp";
-
-            // Записываем чистый UTF-8 без BOM (стандарт RFC 8259 для JSON).
-            File.WriteAllText(tempPath, json, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
-            // Перезапись целевого файла в одном шаге файловой системы.
-            File.Move(tempPath, _filePath, overwrite: true);
+            AtomicFileHelper.WriteUtf8NoBom(_filePath, json);
         }
 
         /// <summary>

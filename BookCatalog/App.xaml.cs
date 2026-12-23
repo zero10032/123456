@@ -1,23 +1,35 @@
+using System;
+using System.IO;
 using System.Windows;
 using System.Windows.Threading;
+using BookCatalog.Services;
 using BookCatalog.Views;
 
 namespace BookCatalog
 {
     /// <summary>
     /// Точка входа WPF-приложения «Книжный каталог».
-    /// Подключает светлую тему оформления (Themes/LightTheme.xaml), запускает
-    /// главное окно (StartupUri="Views/MainWindow.xaml") и обеспечивает
-    /// централизованный перехват необработанных исключений UI-потока.
+    /// Инициализирует сохранённую тему оформления до показа главного окна
+    /// и обеспечивает централизованный перехват необработанных исключений UI-потока.
     /// </summary>
     public partial class App : Application
     {
         /// <summary>
+        /// Загружает пользовательскую тему (светлую или тёмную) до создания <c>MainWindow</c>,
+        /// чтобы исключить кратковременную вспышку неверной темы при запуске.
+        /// </summary>
+        protected override void OnStartup(StartupEventArgs e)
+        {
+            base.OnStartup(e);
+
+            string dataDirectory = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Data");
+            ThemeService.Instance.Initialize(dataDirectory);
+        }
+
+        /// <summary>
         /// Глобальный обработчик исключений UI-потока. Предотвращает аварийное
         /// завершение программы и показывает понятное диагностическое сообщение.
         /// </summary>
-        /// <param name="sender">Источник события (экземпляр приложения).</param>
-        /// <param name="e">Аргументы события с объектом исключения и флагом обработки.</param>
         private void Application_DispatcherUnhandledException(
             object sender,
             DispatcherUnhandledExceptionEventArgs e)
