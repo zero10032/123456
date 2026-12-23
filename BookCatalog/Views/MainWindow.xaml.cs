@@ -52,7 +52,12 @@ namespace BookCatalog.Views
             ApplySort("Default");
 
             _booksView.CollectionChanged += (_, _) => UpdateEmptyAndStatusState();
-            _bookManager.PropertyChanged += (_, _) => UpdateEmptyAndStatusState();
+            // Обновляем строку статуса один раз при смене количества книг, а не на каждое KPI-свойство.
+            _bookManager.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(BookManager.TotalBooks))
+                    UpdateEmptyAndStatusState();
+            };
 
             if (_bookManager.Books.Count > 0)
             {
@@ -188,6 +193,20 @@ namespace BookCatalog.Views
             InspectorEmptyPanel.Visibility = Visibility.Collapsed;
             InspectorContentPanel.Visibility = Visibility.Visible;
 
+            var coverBitmap = CoverImageService.LoadBitmap(selected.CoverImagePath, 540);
+            if (coverBitmap != null)
+            {
+                InspectorCoverImage.Source = coverBitmap;
+                InspectorCoverImageHost.Visibility = Visibility.Visible;
+                InspectorCoverPlaceholder.Visibility = Visibility.Collapsed;
+            }
+            else
+            {
+                InspectorCoverImage.Source = null;
+                InspectorCoverImageHost.Visibility = Visibility.Collapsed;
+                InspectorCoverPlaceholder.Visibility = Visibility.Visible;
+            }
+
             InspectorUploadCoverButton.Content = selected.HasCover
                 ? "Заменить обложку"
                 : "Загрузить обложку";
@@ -275,8 +294,26 @@ namespace BookCatalog.Views
 
             if (window.ShowDialog() == true)
             {
-                _bookManager.AddBook(window.ResultBook);
+                try
+                {
+                    _bookManager.AddBook(window.ResultBook);
+                }
+                catch (Exception ex)
+                {
+                    CoverImageService.DeleteCoverIfUnused(window.ResultBook.CoverImagePath, _bookManager.Books);
+                    AppDialog.ShowWarning(this, "Не удалось сохранить книгу", ex.Message);
+                    return;
+                }
+
                 PopulateGenreFilter();
+
+                // Если активные фильтры скрывают только что добавленную книгу,
+                // сбрасываем их, чтобы пользователь сразу увидел новую запись.
+                if (!FilterBookPredicate(window.ResultBook))
+                {
+                    ResetFilters();
+                }
+
                 RefreshViewAndInspector(window.ResultBook);
             }
         }
@@ -300,9 +337,30 @@ namespace BookCatalog.Views
 
             if (window.ShowDialog() == true)
             {
-                _bookManager.UpdateBook(window.ResultBook);
+                try
+                {
+                    _bookManager.UpdateBook(window.ResultBook);
+                }
+                catch (Exception ex)
+                {
+                    CoverImageService.DeleteCoverIfUnused(window.ResultBook.CoverImagePath, _bookManager.Books);
+                    AppDialog.ShowWarning(this, "Не удалось сохранить изменения", ex.Message);
+                    return;
+                }
+
                 PopulateGenreFilter();
-                RefreshViewAndInspector(selected);
+
+                if (FilterBookPredicate(selected))
+                {
+                    RefreshViewAndInspector(selected);
+                }
+                else
+                {
+                    _booksView.Refresh();
+                    _booksView.MoveCurrentToFirst();
+                    UpdateInspector();
+                    UpdateEmptyAndStatusState();
+                }
             }
         }
 
@@ -328,7 +386,16 @@ namespace BookCatalog.Views
 
             if (confirmed)
             {
-                _bookManager.RemoveBook(selected);
+                try
+                {
+                    _bookManager.RemoveBook(selected);
+                }
+                catch (Exception ex)
+                {
+                    AppDialog.ShowWarning(this, "Не удалось удалить книгу", ex.Message);
+                    return;
+                }
+
                 PopulateGenreFilter();
                 _booksView.Refresh();
                 if (_booksView.CurrentItem == null)
@@ -348,14 +415,20 @@ namespace BookCatalog.Views
                 return;
             }
 
+            string? relativePath = null;
             try
             {
-                string relativePath = CoverImageService.ImportCover(filePath);
+                relativePath = CoverImageService.ImportCover(filePath);
                 _bookManager.SetBookCover(book, relativePath);
                 UpdateInspector();
             }
             catch (Exception ex)
             {
+                // Не оставляем скопированный «осиротевший» файл обложки при ошибке записи JSON.
+                if (relativePath != null)
+                {
+                    CoverImageService.DeleteCoverIfUnused(relativePath, _bookManager.Books);
+                }
                 AppDialog.ShowWarning(this, "Ошибка сохранения изображения", ex.Message);
             }
         }
@@ -435,23 +508,31 @@ namespace BookCatalog.Views
 
         private void BooksCollection_MouseDoubleClick(object sender, MouseButtonEventArgs e)
         {
-            if (e.OriginalSource is DependencyObject dep)
-            {
-                DependencyObject? element = dep;
-                while (element != null)
-                {
-                    if (element is CheckBox or Button)
-                        return;
+            if (e.OriginalSource is not DependencyObject dep)
+                return;
 
-                    // Для текстовых элементов Run/Inline используем LogicalTreeHelper.
-                    if (element is System.Windows.Media.Visual or System.Windows.Media.Media3D.Visual3D)
-                        element = System.Windows.Media.VisualTreeHelper.GetParent(element);
-                    else
-                        element = LogicalTreeHelper.GetParent(element);
+            bool hitItem = false;
+            DependencyObject? element = dep;
+            while (element != null)
+            {
+                if (element is CheckBox or Button or System.Windows.Controls.Primitives.DataGridColumnHeader
+                    or System.Windows.Controls.Primitives.ScrollBar)
+                    return;
+
+                if (element is ListBoxItem or DataGridRow)
+                {
+                    hitItem = true;
+                    break;
                 }
+
+                // Для текстовых элементов Run/Inline используем LogicalTreeHelper.
+                if (element is System.Windows.Media.Visual or System.Windows.Media.Media3D.Visual3D)
+                    element = System.Windows.Media.VisualTreeHelper.GetParent(element);
+                else
+                    element = LogicalTreeHelper.GetParent(element);
             }
 
-            if (GetSelectedBook() != null)
+            if (hitItem && GetSelectedBook() != null)
             {
                 EditSelectedBook();
             }
@@ -502,8 +583,15 @@ namespace BookCatalog.Views
             if (selected == null || !selected.HasCover)
                 return;
 
-            _bookManager.SetBookCover(selected, null);
-            UpdateInspector();
+            try
+            {
+                _bookManager.SetBookCover(selected, null);
+                UpdateInspector();
+            }
+            catch (Exception ex)
+            {
+                AppDialog.ShowWarning(this, "Не удалось удалить обложку", ex.Message);
+            }
         }
 
         private void InspectorCover_DragEnter(object sender, DragEventArgs e)
@@ -578,6 +666,10 @@ namespace BookCatalog.Views
                 return;
             }
 
+            // Не перехватываем Enter/Delete во время навигации по выпадающим спискам.
+            if (Keyboard.FocusedElement is ComboBox or ComboBoxItem)
+                return;
+
             if (e.Key == Key.Enter && GetSelectedBook() != null)
             {
                 EditSelectedBook();
@@ -592,6 +684,9 @@ namespace BookCatalog.Views
 
         private void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
+            if (e.ChangedButton != MouseButton.Left)
+                return;
+
             if (e.ClickCount == 2)
             {
                 ToggleMaximize();

@@ -21,7 +21,7 @@
     <!-- Текстовая иерархия (контрастность WCAG AA/AAA на светлом фоне) -->
     <SolidColorBrush x:Key="TextPrimaryBrush" Color="#1C1B18"/>
     <SolidColorBrush x:Key="TextSecondaryBrush" Color="#57534E"/>
-    <SolidColorBrush x:Key="TextMutedBrush" Color="#76716A"/>
+    <SolidColorBrush x:Key="TextMutedBrush" Color="#66615A"/>
 
     <!-- Единственный сдержанный акцент — глубокий графитовый цвет типографской краски -->
     <SolidColorBrush x:Key="AccentBrush" Color="#1C1B18"/>
@@ -36,7 +36,7 @@
     <SolidColorBrush x:Key="DangerBgHoverBrush" Color="#F9E3E3"/>
     <SolidColorBrush x:Key="DangerBorderBrush" Color="#E5BABA"/>
     <SolidColorBrush x:Key="DangerTextBrush" Color="#9B2C2C"/>
-    <SolidColorBrush x:Key="RatingInkBrush" Color="#A67114"/>
+    <SolidColorBrush x:Key="RatingInkBrush" Color="#8F5F0D"/>
     <SolidColorBrush x:Key="RatingEmptyBrush" Color="#D6D1C7"/>
 
     <!-- Мягкая нейтральная тень исключительно для всплывающих списков, подсказок и модальных окон -->

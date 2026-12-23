@@ -89,7 +89,8 @@ namespace BookCatalog.Data
             string json = JsonSerializer.Serialize(books, _options);
             string tempPath = _filePath + ".tmp";
 
-            File.WriteAllText(tempPath, json, Encoding.UTF8);
+            // Записываем чистый UTF-8 без BOM (стандарт RFC 8259 для JSON).
+            File.WriteAllText(tempPath, json, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
             // Перезапись целевого файла в одном шаге файловой системы.
             File.Move(tempPath, _filePath, overwrite: true);
         }
@@ -114,13 +115,19 @@ namespace BookCatalog.Data
                 var loaded = JsonSerializer.Deserialize<List<Book>>(json, _options)
                              ?? new List<Book>();
 
+                // Удаляем возможные null-элементы, если JSON был отредактирован вручную (например, [null]).
+                loaded.RemoveAll(b => b is null);
+
                 // Нормализуем потенциально некорректные значения после ручной правки JSON.
+                int maxYear = DateTime.Now.Year + 1;
                 foreach (var book in loaded)
                 {
                     book.Author ??= new Author();
                     book.Title ??= string.Empty;
                     book.Genre = string.IsNullOrWhiteSpace(book.Genre) ? "Другое" : book.Genre;
                     book.Description ??= string.Empty;
+                    book.Year = book.Year < 1 ? DateTime.Now.Year : Math.Min(book.Year, maxYear);
+                    book.PageCount = book.PageCount < 1 ? 1 : Math.Min(book.PageCount, 50000);
                     book.Rating = Math.Clamp(book.Rating, 0, 5);
                 }
 

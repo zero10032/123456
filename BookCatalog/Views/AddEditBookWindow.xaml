@@ -4,7 +4,7 @@
         xmlns:controls="clr-namespace:BookCatalog.Controls"
         Title="Новая книга"
         Width="780"
-        Height="620"
+        Height="680"
         ResizeMode="NoResize"
         WindowStyle="None"
         AllowsTransparency="True"
@@ -81,11 +81,13 @@
                     </Grid.ColumnDefinitions>
 
                     <!-- Колонка обложки -->
-                    <StackPanel Grid.Column="0">
+                    <StackPanel Grid.Column="0" Width="210" HorizontalAlignment="Center">
                         <TextBlock Text="Обложка" Style="{StaticResource FieldLabelStyle}"/>
 
                         <controls:SquircleBorder x:Name="CoverDropZone"
-                                                 Height="330"
+                                                 Width="210"
+                                                 Height="304"
+                                                 HorizontalAlignment="Center"
                                                  Background="#DFE5EB"
                                                  BorderBrush="{StaticResource BorderBrush}"
                                                  BorderThickness="1"
@@ -104,7 +106,7 @@
                                 <Grid x:Name="CoverPlaceholderPanel">
                                     <StackPanel VerticalAlignment="Center"
                                                 HorizontalAlignment="Center"
-                                                Margin="22">
+                                                Margin="18">
                                         <TextBlock x:Name="PreviewTitleText"
                                                    Text="Название книги"
                                                    FontFamily="{StaticResource EditorialFontFamily}"
@@ -127,22 +129,29 @@
                                                    FontSize="12"
                                                    Foreground="#4E5E6E"
                                                    TextAlignment="Center"
-                                                   TextWrapping="Wrap"/>
+                                                   TextWrapping="Wrap"
+                                                   MaxHeight="40"
+                                                   TextTrimming="CharacterEllipsis"/>
 
                                         <TextBlock Text="Нажмите или перетащите файл"
                                                    FontSize="11"
                                                    Foreground="#4E5E6E"
-                                                   Opacity="0.82"
                                                    TextAlignment="Center"
-                                                   Margin="0,24,0,0"/>
+                                                   Margin="0,20,0,0"/>
                                     </StackPanel>
                                 </Grid>
 
-                                <!-- Загруженное изображение -->
-                                <Image x:Name="CoverPreviewImage"
-                                       Stretch="UniformToFill"
-                                       RenderOptions.BitmapScalingMode="HighQuality"
-                                       Visibility="Collapsed"/>
+                                <!-- Загруженное изображение (Uniform показывает всю обложку без обрезки) -->
+                                <Border x:Name="CoverImageHost"
+                                        Background="{StaticResource SurfaceSubtleBrush}"
+                                        Padding="4"
+                                        Visibility="Collapsed">
+                                    <Image x:Name="CoverPreviewImage"
+                                           Stretch="Uniform"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           RenderOptions.BitmapScalingMode="HighQuality"/>
+                                </Border>
 
                                 <!-- Подсветка при перетаскивании -->
                                 <Border x:Name="DragOverlay"

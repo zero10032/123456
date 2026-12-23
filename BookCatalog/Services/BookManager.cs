@@ -77,10 +77,10 @@ namespace BookCatalog.Services
         public int UnreadBooks => Books.Count(b => !b.IsRead);
 
         /// <summary>Суммарный объём всех книг каталога в страницах.</summary>
-        public int TotalPages => Books.Sum(b => b.PageCount);
+        public long TotalPages => Books.Sum(b => (long)b.PageCount);
 
         /// <summary>Количество прочитанных страниц (по книгам со статусом IsRead == true).</summary>
-        public int ReadPages => Books.Where(b => b.IsRead).Sum(b => b.PageCount);
+        public long ReadPages => Books.Where(b => b.IsRead).Sum(b => (long)b.PageCount);
 
         /// <summary>Процент прочитанных книг (0–100), округлённый до целого.</summary>
         public double ProgressPercent =>
@@ -117,6 +117,12 @@ namespace BookCatalog.Services
             _storage = storage ?? throw new ArgumentNullException(nameof(storage));
             Books = new ObservableCollection<Book>(_storage.Load());
 
+            // Восстанавливаем уникальность Id при загрузке файла, отредактированного вручную.
+            if (EnsureUniqueIds())
+            {
+                SaveChanges();
+            }
+
             // Важно: подписываемся на книги, уже загруженные с диска,
             // чтобы переключение IsRead на них также вызывало автосохранение.
             foreach (var book in Books)
@@ -138,11 +144,11 @@ namespace BookCatalog.Services
             if (book == null)
                 throw new ArgumentNullException(nameof(book));
 
-            // Гарантируем уникальность Id даже после удаления промежуточных записей.
-            book.Id = Books.Count == 0 ? 1 : Books.Max(b => b.Id) + 1;
+            // Гарантируем уникальность Id даже после удаления промежуточных записей или при int.MaxValue.
+            book.Id = GetNextBookId();
             book.Author ??= new Author();
 
-            if (book.Author.Id <= 0)
+            if (book.Author.Id <= 0 || Books.Any(b => b.Author?.Id == book.Author.Id))
             {
                 book.Author.Id = GetNextAuthorId();
             }
@@ -164,14 +170,26 @@ namespace BookCatalog.Services
                 throw new ArgumentNullException(nameof(book));
 
             string? removedCover = book.CoverImagePath;
-            bool removed = Books.Remove(book);
+            int index = Books.IndexOf(book);
 
-            if (removed)
+            if (index >= 0)
             {
-                // Удаляем файл обложки только после удаления книги из коллекции,
-                // чтобы проверка ссылок учитывала оставшиеся записи.
+                Books.RemoveAt(index);
+
+                try
+                {
+                    // Сначала фиксируем удаление на диске, чтобы при сбое записи
+                    // не потерять файл обложки, на который всё ещё ссылается старый JSON.
+                    SaveChanges();
+                }
+                catch
+                {
+                    Books.Insert(Math.Clamp(index, 0, Books.Count), book);
+                    NotifyStatsChanged();
+                    throw;
+                }
+
                 CoverImageService.DeleteCoverIfUnused(removedCover, Books);
-                SaveChanges();
                 NotifyStatsChanged();
             }
         }
@@ -191,10 +209,19 @@ namespace BookCatalog.Services
             if (existingBook == null)
                 return;
 
+            // Сохраняем снимок старых полей для атомарного отката при ошибке записи на диск.
+            string oldTitle = existingBook.Title;
+            Author oldAuthor = existingBook.Author?.Clone() ?? new Author();
+            string oldGenre = existingBook.Genre;
+            int oldYear = existingBook.Year;
+            int oldPageCount = existingBook.PageCount;
+            bool oldIsRead = existingBook.IsRead;
             string? oldCover = existingBook.CoverImagePath;
+            string oldDescription = existingBook.Description;
+            int oldRating = existingBook.Rating;
             string? newCover = updatedBook.CoverImagePath;
 
-            // Блокируем посимвольные записи на диск на время копирования всех полей.
+            // Блокируем промежуточные автосохранения на время копирования всех полей.
             _isSuppressingAutoSave = true;
             try
             {
@@ -203,8 +230,8 @@ namespace BookCatalog.Services
                 Author updatedAuthor = updatedBook.Author?.Clone() ?? new Author();
                 if (updatedAuthor.Id <= 0)
                 {
-                    updatedAuthor.Id = existingBook.Author?.Id > 0
-                        ? existingBook.Author.Id
+                    updatedAuthor.Id = oldAuthor.Id > 0
+                        ? oldAuthor.Id
                         : GetNextAuthorId();
                 }
                 existingBook.Author = updatedAuthor;
@@ -216,6 +243,23 @@ namespace BookCatalog.Services
                 existingBook.CoverImagePath = newCover;
                 existingBook.Description = updatedBook.Description;
                 existingBook.Rating = updatedBook.Rating;
+
+                // Сначала фиксируем изменения на диске, и только потом удаляем старую обложку.
+                SaveChanges();
+            }
+            catch
+            {
+                existingBook.Title = oldTitle;
+                existingBook.Author = oldAuthor;
+                existingBook.Genre = oldGenre;
+                existingBook.Year = oldYear;
+                existingBook.PageCount = oldPageCount;
+                existingBook.IsRead = oldIsRead;
+                existingBook.CoverImagePath = oldCover;
+                existingBook.Description = oldDescription;
+                existingBook.Rating = oldRating;
+                NotifyStatsChanged();
+                throw;
             }
             finally
             {
@@ -229,7 +273,6 @@ namespace BookCatalog.Services
                 CoverImageService.DeleteCoverIfUnused(oldCover, Books);
             }
 
-            SaveChanges();
             NotifyStatsChanged();
         }
 
@@ -248,9 +291,26 @@ namespace BookCatalog.Services
             if (string.Equals(oldCover, newRelativeCoverPath, StringComparison.OrdinalIgnoreCase))
                 return;
 
-            // Присваивание автоматически вызовет Book_PropertyChanged -> SaveChanges().
-            book.CoverImagePath = newRelativeCoverPath;
+            // Сначала фиксируем изменение на диске; при ошибке записи откатываем поле
+            // и не удаляем старый файл обложки.
+            _isSuppressingAutoSave = true;
+            try
+            {
+                book.CoverImagePath = newRelativeCoverPath;
+                SaveChanges();
+            }
+            catch
+            {
+                book.CoverImagePath = oldCover;
+                throw;
+            }
+            finally
+            {
+                _isSuppressingAutoSave = false;
+            }
+
             CoverImageService.DeleteCoverIfUnused(oldCover, Books);
+            NotifyStatsChanged();
         }
 
         /// <summary>
@@ -292,15 +352,88 @@ namespace BookCatalog.Services
         }
 
         /// <summary>
-        /// Вычисляет следующий свободный идентификатор автора.
+        /// Вычисляет следующий свободный положительный идентификатор книги без переполнения int.
+        /// </summary>
+        private int GetNextBookId()
+        {
+            return GetNextAvailableId(Books.Select(b => b.Id));
+        }
+
+        /// <summary>
+        /// Вычисляет следующий свободный положительный идентификатор автора без переполнения int.
         /// </summary>
         private int GetNextAuthorId()
         {
-            int maxId = Books
-                .Select(b => b.Author?.Id ?? 0)
-                .DefaultIfEmpty(0)
-                .Max();
-            return maxId + 1;
+            return GetNextAvailableId(Books.Select(b => b.Author?.Id ?? 0));
+        }
+
+        /// <summary>
+        /// Возвращает следующий свободный положительный идентификатор: max + 1,
+        /// а при достижении int.MaxValue находит минимальный свободный ID начиная с 1.
+        /// </summary>
+        private static int GetNextAvailableId(IEnumerable<int> existingIds)
+        {
+            var used = new HashSet<int>();
+            int maxId = 0;
+
+            foreach (int id in existingIds)
+            {
+                if (id > 0)
+                {
+                    used.Add(id);
+                    if (id > maxId)
+                        maxId = id;
+                }
+            }
+
+            if (maxId < int.MaxValue)
+                return maxId + 1;
+
+            for (int candidate = 1; candidate < int.MaxValue; candidate++)
+            {
+                if (!used.Contains(candidate))
+                    return candidate;
+            }
+
+            throw new InvalidOperationException("Исчерпан диапазон идентификаторов каталога.");
+        }
+
+        /// <summary>
+        /// Проверяет и устраняет нулевые/отрицательные и дублирующиеся Id книг и авторов
+        /// (например, после ручной правки books.json).
+        /// </summary>
+        private bool EnsureUniqueIds()
+        {
+            bool repaired = false;
+            var seenBookIds = new HashSet<int>();
+            var usedBookIds = new HashSet<int>(Books.Where(b => b.Id > 0).Select(b => b.Id));
+            var seenAuthorIds = new HashSet<int>();
+            var usedAuthorIds = new HashSet<int>(
+                Books.Where(b => b.Author != null && b.Author.Id > 0).Select(b => b.Author.Id));
+
+            foreach (var book in Books)
+            {
+                if (book.Id <= 0 || !seenBookIds.Add(book.Id))
+                {
+                    int newId = GetNextAvailableId(usedBookIds);
+                    book.Id = newId;
+                    seenBookIds.Add(newId);
+                    usedBookIds.Add(newId);
+                    repaired = true;
+                }
+
+                book.Author ??= new Author();
+                if (book.Author.Id <= 0 || !seenAuthorIds.Add(book.Author.Id))
+                {
+                    int newAuthorId = GetNextAvailableId(usedAuthorIds);
+                    book.Author.Id = newAuthorId;
+                    seenAuthorIds.Add(newAuthorId);
+                    usedAuthorIds.Add(newAuthorId);
+                    repaired = true;
+                }
+            }
+
+            return repaired;
         }
 
         /// <summary>

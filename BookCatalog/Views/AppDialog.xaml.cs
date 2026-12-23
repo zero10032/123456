@@ -56,6 +56,10 @@ namespace BookCatalog.Views
             bool hasCancel = kind is AppDialogKind.Confirm or AppDialogKind.DangerConfirm;
             CancelButton.Visibility = hasCancel ? Visibility.Visible : Visibility.Collapsed;
             CancelButton.Content = cancelText ?? "Отмена";
+            CancelButton.IsCancel = hasCancel;
+            // На опасных операциях (удаление) Enter не должен срабатывать вслепую —
+            // пользователь должен явно нажать кнопку или перевести фокус на «Удалить».
+            ConfirmButton.IsDefault = kind != AppDialogKind.DangerConfirm;
 
             switch (kind)
             {
@@ -131,7 +135,7 @@ namespace BookCatalog.Views
 
         private void Header_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
-            if (e.ButtonState == MouseButtonState.Pressed)
+            if (e.ChangedButton == MouseButton.Left && e.ButtonState == MouseButtonState.Pressed)
                 DragMove();
         }
 
@@ -142,11 +146,7 @@ namespace BookCatalog.Views
                 DialogResult = false;
                 e.Handled = true;
             }
-            else if (e.Key == Key.Enter)
-            {
-                DialogResult = true;
-                e.Handled = true;
-            }
         }
     }
 }
+

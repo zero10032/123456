@@ -185,7 +185,7 @@ namespace BookCatalog.Views
             if (bitmap != null)
             {
                 CoverPreviewImage.Source = bitmap;
-                CoverPreviewImage.Visibility = Visibility.Visible;
+                CoverImageHost.Visibility = Visibility.Visible;
                 CoverPlaceholderPanel.Visibility = Visibility.Collapsed;
                 RemoveCoverButton.Visibility = Visibility.Visible;
                 UploadCoverButton.Content = "Заменить обложку";
@@ -193,7 +193,7 @@ namespace BookCatalog.Views
             else
             {
                 CoverPreviewImage.Source = null;
-                CoverPreviewImage.Visibility = Visibility.Collapsed;
+                CoverImageHost.Visibility = Visibility.Collapsed;
                 CoverPlaceholderPanel.Visibility = Visibility.Visible;
                 RemoveCoverButton.Visibility = Visibility.Collapsed;
                 UploadCoverButton.Content = "Загрузить обложку";
@@ -401,7 +401,7 @@ namespace BookCatalog.Views
 
         private void Header_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
-            if (e.ButtonState == MouseButtonState.Pressed)
+            if (e.ChangedButton == MouseButton.Left && e.ButtonState == MouseButtonState.Pressed)
                 DragMove();
         }
 

@@ -21,7 +21,6 @@
     </Style>
 
     <Style TargetType="TextBlock">
-        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
         <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
     </Style>
 
@@ -321,6 +320,7 @@
 
                         <Popup x:Name="Popup"
                                Placement="Bottom"
+                               HorizontalOffset="-6"
                                VerticalOffset="4"
                                IsOpen="{TemplateBinding IsDropDownOpen}"
                                AllowsTransparency="True"
@@ -665,7 +665,7 @@
                                                  BorderBrush="{StaticResource BorderStrongBrush}"
                                                  BorderThickness="1">
                             <Path x:Name="CheckMark"
-                                  Data="M 3.5 9 L 7 12.5 L 13.5 5.5"
+                                  Data="M 3 8 L 6.5 11.5 L 13 4.5"
                                   Stroke="#FFFFFF"
                                   StrokeThickness="1.8"
                                   StrokeStartLineCap="Round"
@@ -774,7 +774,7 @@
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="RowBackground" Value="Transparent"/>
         <Setter Property="AlternatingRowBackground" Value="Transparent"/>
-        <Setter Property="GridLinesVisibility" Value="Horizontal"/>
+        <Setter Property="GridLinesVisibility" Value="None"/>
         <Setter Property="HorizontalGridLinesBrush" Value="#ECE9E2"/>
         <Setter Property="VerticalGridLinesBrush" Value="Transparent"/>
         <Setter Property="HeadersVisibility" Value="Column"/>

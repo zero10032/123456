@@ -124,7 +124,11 @@ namespace BookCatalog.Services
             }
             catch (Exception ex) when (ex is IOException or NotSupportedException or FileFormatException or UnauthorizedAccessException)
             {
-                errorMessage = "Файл повреждён или не является поддерживаемым изображением.";
+                string ext = Path.GetExtension(sourcePath);
+                errorMessage = ext.Equals(".webp", StringComparison.OrdinalIgnoreCase) &&
+                               (ex is NotSupportedException or FileFormatException)
+                    ? "Формат WEBP не поддерживается в текущей системе. Установите расширение WebP Image Extensions или используйте PNG/JPG."
+                    : "Файл повреждён или не является поддерживаемым изображением.";
                 return false;
             }
 
@@ -178,13 +182,12 @@ namespace BookCatalog.Services
                     return File.Exists(abs) ? abs : null;
                 }
 
-                string dataRoot = Path.GetFullPath(DataDirectory);
+                string dataRoot = Path.TrimEndingDirectorySeparator(Path.GetFullPath(DataDirectory));
                 string combined = Path.GetFullPath(
                     Path.Combine(dataRoot, normalized.Replace('/', Path.DirectorySeparatorChar)));
 
                 // Блокируем относительные пути вида "../../secret.png", выходящие за Data/.
-                if (!combined.StartsWith(dataRoot + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) &&
-                    !combined.Equals(dataRoot, StringComparison.OrdinalIgnoreCase))
+                if (!combined.StartsWith(dataRoot + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
                 {
                     return null;
                 }
@@ -315,6 +318,7 @@ namespace BookCatalog.Services
             }
             catch
             {
+                InvalidateCache(fullPath);
                 return null;
             }
         }

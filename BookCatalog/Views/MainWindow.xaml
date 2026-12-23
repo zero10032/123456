@@ -6,8 +6,8 @@
         Title="Книжный каталог"
         Height="780"
         Width="1300"
-        MinHeight="620"
-        MinWidth="1000"
+        MinHeight="640"
+        MinWidth="1060"
         WindowStyle="None"
         AllowsTransparency="False"
         Background="{StaticResource CanvasBrush}"
@@ -26,7 +26,7 @@
     <Window.Resources>
         <!-- Карточка книги в сетке -->
         <Style x:Key="BookCardContainerStyle" TargetType="ListBoxItem">
-            <Setter Property="Margin" Value="0,0,14,16"/>
+            <Setter Property="Margin" Value="0,0,12,16"/>
             <Setter Property="Padding" Value="0"/>
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
@@ -36,7 +36,7 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="ListBoxItem">
                         <controls:SquircleBorder x:Name="CardFrame"
-                                                 Width="182"
+                                                 Width="180"
                                                  Background="Transparent"
                                                  BorderBrush="Transparent"
                                                  BorderThickness="1"
@@ -75,8 +75,7 @@
                         <!-- Однотонная типографская заглушка при отсутствии файла обложки -->
                         <StackPanel VerticalAlignment="Center"
                                     HorizontalAlignment="Center"
-                                    Margin="16"
-                                    Visibility="{Binding HasCover, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=Invert}">
+                                    Margin="16">
                             <TextBlock Text="{Binding Title}"
                                        FontFamily="{StaticResource EditorialFontFamily}"
                                        FontSize="14.5"
@@ -95,14 +94,22 @@
                                        FontSize="11.5"
                                        Foreground="{Binding Genre, Converter={StaticResource GenreToCoverMutedInkConverter}}"
                                        TextAlignment="Center"
+                                       TextWrapping="Wrap"
+                                       MaxHeight="34"
                                        TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
 
-                        <!-- Загруженное изображение обложки -->
-                        <Image Source="{Binding CoverImagePath, Converter={StaticResource CoverPathToImageConverter}, ConverterParameter=360}"
-                               Stretch="UniformToFill"
-                               RenderOptions.BitmapScalingMode="HighQuality"
-                               Visibility="{Binding HasCover, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                        <!-- Загруженное изображение обложки (Uniform сохраняет весь кадр без обрезки) -->
+                        <Border x:Name="CardCoverBorder"
+                                Background="{StaticResource SurfaceSubtleBrush}"
+                                Padding="4">
+                            <Image x:Name="CardCoverImage"
+                                   Source="{Binding CoverImagePath, Converter={StaticResource CoverPathToImageConverter}, ConverterParameter=360}"
+                                   Stretch="Uniform"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   RenderOptions.BitmapScalingMode="HighQuality"/>
+                        </Border>
                     </Grid>
                 </controls:SquircleBorder>
 
@@ -129,6 +136,8 @@
                     <TextBlock Text="{Binding MetadataSummary}"
                                FontSize="11.5"
                                Foreground="{StaticResource TextMutedBrush}"
+                               TextTrimming="CharacterEllipsis"
+                               Margin="0,0,6,0"
                                VerticalAlignment="Center"/>
 
                     <TextBlock Grid.Column="1"
@@ -139,6 +148,11 @@
                                VerticalAlignment="Center"/>
                 </Grid>
             </StackPanel>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding Source, ElementName=CardCoverImage}" Value="{x:Null}">
+                    <Setter TargetName="CardCoverBorder" Property="Visibility" Value="Collapsed"/>
+                </DataTrigger>
+            </DataTemplate.Triggers>
         </DataTemplate>
     </Window.Resources>
 
@@ -234,17 +248,13 @@
                     </StackPanel>
 
                     <Button Grid.Column="1"
+                            Content="Добавить книгу"
                             Style="{StaticResource PrimaryButton}"
                             Height="40"
                             Padding="18,0"
                             VerticalAlignment="Center"
                             ToolTip="Добавить книгу (Ctrl+N)"
-                            Click="AddButton_Click">
-                        <TextBlock Text="Добавить книгу"
-                                   FontSize="13"
-                                   FontWeight="Medium"
-                                   Foreground="{StaticResource AccentTextBrush}"/>
-                    </Button>
+                            Click="AddButton_Click"/>
                 </Grid>
 
                 <!-- Единая спокойная полоса статистики (без иконочных квадратов и повторения карточек) -->
@@ -351,10 +361,10 @@
                 <!-- Панель поиска, фильтров, сортировки и режима отображения -->
                 <Grid Grid.Row="2" Margin="0,0,0,16">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" MinWidth="220"/>
+                        <ColumnDefinition Width="*" MinWidth="190"/>
                         <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="168"/>
-                        <ColumnDefinition Width="184"/>
+                        <ColumnDefinition Width="156"/>
+                        <ColumnDefinition Width="178"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
@@ -509,7 +519,7 @@
                             <ListBox x:Name="BooksListBox"
                                      Background="Transparent"
                                      BorderThickness="0"
-                                     Padding="16,16,2,2"
+                                     Padding="16,16,4,16"
                                      ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                      ScrollViewer.VerticalScrollBarVisibility="Auto"
                                      ScrollViewer.CanContentScroll="False"
@@ -535,7 +545,7 @@
                                       SelectionChanged="BooksCollection_SelectionChanged"
                                       MouseDoubleClick="BooksCollection_MouseDoubleClick">
                                 <DataGrid.Columns>
-                                    <DataGridTemplateColumn Header="" Width="58" IsReadOnly="True" CanUserSort="False">
+                                    <DataGridTemplateColumn Header="" Width="54" IsReadOnly="True" CanUserSort="False">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
                                                 <controls:SquircleBorder Width="32"
@@ -553,14 +563,24 @@
                                                                    FontWeight="SemiBold"
                                                                    Foreground="{Binding Genre, Converter={StaticResource GenreToCoverInkConverter}}"
                                                                    HorizontalAlignment="Center"
+                                                                   VerticalAlignment="Center"/>
+                                                        <Border x:Name="GridCoverBorder"
+                                                                Background="{StaticResource SurfaceSubtleBrush}"
+                                                                Padding="1">
+                                                            <Image x:Name="GridCoverImage"
+                                                                   Source="{Binding CoverImagePath, Converter={StaticResource CoverPathToImageConverter}, ConverterParameter=120}"
+                                                                   Stretch="Uniform"
+                                                                   HorizontalAlignment="Center"
                                                                    VerticalAlignment="Center"
-                                                                   Visibility="{Binding HasCover, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=Invert}"/>
-                                                        <Image Source="{Binding CoverImagePath, Converter={StaticResource CoverPathToImageConverter}, ConverterParameter=120}"
-                                                               Stretch="UniformToFill"
-                                                               RenderOptions.BitmapScalingMode="HighQuality"
-                                                               Visibility="{Binding HasCover, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                                                                   RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                        </Border>
                                                     </Grid>
                                                 </controls:SquircleBorder>
+                                                <DataTemplate.Triggers>
+                                                    <DataTrigger Binding="{Binding Source, ElementName=GridCoverImage}" Value="{x:Null}">
+                                                        <Setter TargetName="GridCoverBorder" Property="Visibility" Value="Collapsed"/>
+                                                    </DataTrigger>
+                                                </DataTemplate.Triggers>
                                             </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
                                     </DataGridTemplateColumn>
@@ -568,6 +588,7 @@
                                     <DataGridTextColumn Header="Название"
                                                         Binding="{Binding Title}"
                                                         IsReadOnly="True"
+                                                        MinWidth="140"
                                                         Width="2.1*">
                                         <DataGridTextColumn.ElementStyle>
                                             <Style TargetType="TextBlock">
@@ -583,6 +604,7 @@
                                     <DataGridTextColumn Header="Автор"
                                                         Binding="{Binding Author.FullName}"
                                                         IsReadOnly="True"
+                                                        MinWidth="100"
                                                         Width="1.4*">
                                         <DataGridTextColumn.ElementStyle>
                                             <Style TargetType="TextBlock">
@@ -607,6 +629,7 @@
                                                     <TextBlock Text="{Binding Genre}"
                                                                FontSize="11.5"
                                                                FontWeight="Medium"
+                                                               TextTrimming="CharacterEllipsis"
                                                                Foreground="{Binding Genre, Converter={StaticResource GenreToTagForegroundConverter}}"/>
                                                 </controls:SquircleBorder>
                                             </DataTemplate>
@@ -616,7 +639,7 @@
                                     <DataGridTextColumn Header="Год"
                                                         Binding="{Binding Year}"
                                                         IsReadOnly="True"
-                                                        Width="64">
+                                                        Width="58">
                                         <DataGridTextColumn.ElementStyle>
                                             <Style TargetType="TextBlock">
                                                 <Setter Property="VerticalAlignment" Value="Center"/>
@@ -629,7 +652,7 @@
                                     <DataGridTextColumn Header="Стр."
                                                         Binding="{Binding PageCount}"
                                                         IsReadOnly="True"
-                                                        Width="66">
+                                                        Width="60">
                                         <DataGridTextColumn.ElementStyle>
                                             <Style TargetType="TextBlock">
                                                 <Setter Property="VerticalAlignment" Value="Center"/>
@@ -639,7 +662,7 @@
                                         </DataGridTextColumn.ElementStyle>
                                     </DataGridTextColumn>
 
-                                    <DataGridTemplateColumn Header="Оценка" SortMemberPath="Rating" Width="92" IsReadOnly="True">
+                                    <DataGridTemplateColumn Header="Оценка" SortMemberPath="Rating" Width="88" IsReadOnly="True">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
                                                 <TextBlock Text="{Binding Rating, Converter={StaticResource RatingToStarsStringConverter}}"
@@ -651,7 +674,7 @@
                                         </DataGridTemplateColumn.CellTemplate>
                                     </DataGridTemplateColumn>
 
-                                    <DataGridTemplateColumn Header="Прочитано" SortMemberPath="IsRead" Width="96">
+                                    <DataGridTemplateColumn Header="Прочитано" SortMemberPath="IsRead" Width="94">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
                                                 <CheckBox IsChecked="{Binding IsRead, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
@@ -733,9 +756,11 @@
                                               HorizontalScrollBarVisibility="Disabled"
                                               Padding="20,20,20,12">
                                     <StackPanel>
-                                        <!-- Область обложки с поддержкой Drag & Drop -->
+                                        <!-- Область обложки 2:3 с поддержкой Drag & Drop (без обрезки изображений) -->
                                         <controls:SquircleBorder x:Name="InspectorCoverDropZone"
-                                                                 Height="274"
+                                                                 Width="196"
+                                                                 Height="286"
+                                                                 HorizontalAlignment="Center"
                                                                  Background="{Binding Genre, Converter={StaticResource GenreToCoverFillConverter}}"
                                                                  BorderBrush="{StaticResource BorderBrush}"
                                                                  BorderThickness="1"
@@ -751,40 +776,48 @@
                                                                  MouseLeftButtonUp="InspectorCover_MouseLeftButtonUp"
                                                                  ToolTip="Нажмите или перетащите изображение, чтобы загрузить обложку">
                                             <Grid>
-                                                <StackPanel VerticalAlignment="Center"
+                                                <StackPanel x:Name="InspectorCoverPlaceholder"
+                                                            VerticalAlignment="Center"
                                                             HorizontalAlignment="Center"
-                                                            Margin="22"
-                                                            Visibility="{Binding HasCover, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=Invert}">
+                                                            Margin="18">
                                                     <TextBlock Text="{Binding Title}"
                                                                FontFamily="{StaticResource EditorialFontFamily}"
-                                                               FontSize="17"
+                                                               FontSize="16"
                                                                FontWeight="Bold"
                                                                Foreground="{Binding Genre, Converter={StaticResource GenreToCoverInkConverter}}"
                                                                TextAlignment="Center"
                                                                TextWrapping="Wrap"
                                                                MaxHeight="96"
                                                                TextTrimming="CharacterEllipsis"/>
-                                                    <Rectangle Width="28"
+                                                    <Rectangle Width="26"
                                                                Height="1"
                                                                Fill="{Binding Genre, Converter={StaticResource GenreToCoverInkConverter}}"
                                                                Opacity="0.28"
                                                                Margin="0,12,0,10"/>
                                                     <TextBlock Text="{Binding Author.FullName}"
-                                                               FontSize="12.5"
+                                                               FontSize="12"
                                                                Foreground="{Binding Genre, Converter={StaticResource GenreToCoverMutedInkConverter}}"
-                                                               TextAlignment="Center"/>
-                                                    <TextBlock Text="Перетащите изображение сюда"
+                                                               TextAlignment="Center"
+                                                               TextWrapping="Wrap"
+                                                               MaxHeight="38"
+                                                               TextTrimming="CharacterEllipsis"/>
+                                                    <TextBlock Text="Перетащите файл сюда"
                                                                FontSize="11"
                                                                Foreground="{Binding Genre, Converter={StaticResource GenreToCoverMutedInkConverter}}"
-                                                               Opacity="0.82"
                                                                TextAlignment="Center"
-                                                               Margin="0,20,0,0"/>
+                                                               Margin="0,18,0,0"/>
                                                 </StackPanel>
 
-                                                <Image Source="{Binding CoverImagePath, Converter={StaticResource CoverPathToImageConverter}, ConverterParameter=540}"
-                                                       Stretch="UniformToFill"
-                                                       RenderOptions.BitmapScalingMode="HighQuality"
-                                                       Visibility="{Binding HasCover, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                                                <Border x:Name="InspectorCoverImageHost"
+                                                        Background="{StaticResource SurfaceSubtleBrush}"
+                                                        Padding="4"
+                                                        Visibility="Collapsed">
+                                                    <Image x:Name="InspectorCoverImage"
+                                                           Stretch="Uniform"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center"
+                                                           RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                </Border>
 
                                                 <Border x:Name="InspectorDragOverlay"
                                                         Background="#E8F6F5F2"
