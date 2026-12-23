@@ -8,6 +8,11 @@ using BookCatalog.Services;
 
 namespace BookCatalog.Converters
 {
+    /// <summary>
+    /// Преобразует строковый путь к обложке книги в декодированный <see cref="System.Windows.Media.Imaging.BitmapImage"/>.
+    /// Ширина декодирования может передаваться через <c>ConverterParameter</c> (например, 120 для таблицы,
+    /// 360 для карточек, 540 для панели инспектора).
+    /// </summary>
     public class CoverPathToImageConverter : IValueConverter
     {
         public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
@@ -28,10 +33,15 @@ namespace BookCatalog.Converters
             return CoverImageService.LoadBitmap(path, decodeWidth);
         }
 
+        // Односторонняя привязка: обратное преобразование не требуется.
         public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
             => Binding.DoNothing;
     }
 
+    /// <summary>
+    /// Преобразует логическое значение в <see cref="Visibility"/>.
+    /// При передаче параметра <c>"Invert"</c> инвертирует логику (удобно для переключения заглушек).
+    /// </summary>
     public class BoolToVisibilityConverter : IValueConverter
     {
         public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
@@ -47,6 +57,10 @@ namespace BookCatalog.Converters
             => value is Visibility v && v == Visibility.Visible;
     }
 
+    /// <summary>
+    /// Преобразует строку или объект в <see cref="Visibility"/>: непустое значение отображается,
+    /// пустое скрывается (<see cref="Visibility.Collapsed"/>). Поддерживает параметр <c>"Invert"</c>.
+    /// </summary>
     public class NullOrEmptyToVisibilityConverter : IValueConverter
     {
         public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
@@ -68,6 +82,10 @@ namespace BookCatalog.Converters
             => Binding.DoNothing;
     }
 
+    /// <summary>
+    /// Форматирует целочисленную оценку (0–5) в строку из символов звёзд (например, <c>★★★★☆</c>)
+    /// либо тире «—» при отсутствии оценки.
+    /// </summary>
     public class RatingToStarsStringConverter : IValueConverter
     {
         public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
@@ -83,6 +101,10 @@ namespace BookCatalog.Converters
             => Binding.DoNothing;
     }
 
+    /// <summary>
+    /// Возвращает цвет текста/индикатора статуса чтения: изумрудный для прочитанных книг,
+    /// голубой для книг «В планах». Кисти заморожены (Freeze) для повторного использования без аллокаций.
+    /// </summary>
     public class ReadStatusToForegroundConverter : IValueConverter
     {
         private static readonly SolidColorBrush ReadBrush = CreateFrozenBrush(0xFF, 0x6E, 0xE7, 0xB7);
@@ -102,6 +124,9 @@ namespace BookCatalog.Converters
         }
     }
 
+    /// <summary>
+    /// Возвращает полупрозрачный цвет фона бейджа статуса чтения.
+    /// </summary>
     public class ReadStatusToBackgroundConverter : IValueConverter
     {
         private static readonly SolidColorBrush ReadBg = CreateFrozenBrush(0x28, 0x10, 0xB9, 0x81);
@@ -121,6 +146,9 @@ namespace BookCatalog.Converters
         }
     }
 
+    /// <summary>
+    /// Возвращает цвет рамки бейджа статуса чтения.
+    /// </summary>
     public class ReadStatusToBorderConverter : IValueConverter
     {
         private static readonly SolidColorBrush ReadBorder = CreateFrozenBrush(0x66, 0x6E, 0xE7, 0xB7);
@@ -140,11 +168,23 @@ namespace BookCatalog.Converters
         }
     }
 
+    /// <summary>
+    /// Неизменяемая цветовая палитра для конкретного литературного жанра:
+    /// акцентный цвет текста, фон и рамка бейджа, а также градиент заглушки обложки.
+    /// Все кисти создаются один раз при инициализации типа и замораживаются (<c>Freeze</c>).
+    /// </summary>
     public class GenrePalette
     {
+        /// <summary>Цвет акцента для текста бейджа жанра.</summary>
         public SolidColorBrush Accent { get; }
+
+        /// <summary>Полупрозрачный фон бейджа жанра.</summary>
         public SolidColorBrush BadgeBackground { get; }
+
+        /// <summary>Полупрозрачная рамка бейджа жанра.</summary>
         public SolidColorBrush BadgeBorder { get; }
+
+        /// <summary>Градиентная заливка постера-заглушки при отсутствии загруженной обложки.</summary>
         public LinearGradientBrush PosterGradient { get; }
 
         public GenrePalette(Color accent, Color start, Color mid, Color end)
@@ -171,6 +211,7 @@ namespace BookCatalog.Converters
             return b;
         }
 
+        // Регистронезависимый словарь палитр для стандартных жанров каталога.
         private static readonly Dictionary<string, GenrePalette> Map = new(StringComparer.OrdinalIgnoreCase)
         {
             ["Фантастика"] = new(
@@ -234,12 +275,14 @@ namespace BookCatalog.Converters
                 Color.FromArgb(0xCC, 0x0F, 0x17, 0x2A)),
         };
 
+        // Резервная палитра для пользовательских или неизвестных жанров.
         private static readonly GenrePalette DefaultPalette = new(
             Color.FromRgb(0x93, 0xC5, 0xFD),
             Color.FromArgb(0xCC, 0x1E, 0x29, 0x3B),
             Color.FromArgb(0xCC, 0x33, 0x41, 0x55),
             Color.FromArgb(0xCC, 0x0F, 0x17, 0x2A));
 
+        /// <summary>Возвращает палитру для переданного названия жанра.</summary>
         public static GenrePalette Get(string? genre)
         {
             if (string.IsNullOrWhiteSpace(genre))
@@ -249,6 +292,7 @@ namespace BookCatalog.Converters
         }
     }
 
+    /// <summary>Конвертер названия жанра в акцентную кисть текста бейджа.</summary>
     public class GenreToAccentBrushConverter : IValueConverter
     {
         public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
@@ -258,6 +302,7 @@ namespace BookCatalog.Converters
             => Binding.DoNothing;
     }
 
+    /// <summary>Конвертер названия жанра в кисть фона бейджа.</summary>
     public class GenreToBadgeBackgroundConverter : IValueConverter
     {
         public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
@@ -267,6 +312,7 @@ namespace BookCatalog.Converters
             => Binding.DoNothing;
     }
 
+    /// <summary>Конвертер названия жанра в кисть рамки бейджа.</summary>
     public class GenreToBadgeBorderConverter : IValueConverter
     {
         public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
@@ -276,6 +322,7 @@ namespace BookCatalog.Converters
             => Binding.DoNothing;
     }
 
+    /// <summary>Конвертер названия жанра в градиент постера-заглушки при отсутствии обложки.</summary>
     public class GenreToPosterGradientConverter : IValueConverter
     {
         public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
@@ -285,6 +332,7 @@ namespace BookCatalog.Converters
             => Binding.DoNothing;
     }
 
+    /// <summary>Возвращает подпись действия для переключения статуса прочтения на противоположный.</summary>
     public class InverseReadToLabelConverter : IValueConverter
     {
         public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
@@ -294,4 +342,3 @@ namespace BookCatalog.Converters
             => Binding.DoNothing;
     }
 }
-

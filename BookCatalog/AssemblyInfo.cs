@@ -1,10 +1,10 @@
 using System.Windows;
 
+// Атрибут сборки ThemeInfo задаёт расположение словарей ресурсов тем для WPF.
+// ResourceDictionaryLocation.None — отдельные словари тем Windows (Aero/Luna и т.д.)
+// в проекте не используются, так как применяется собственная тема оформления.
+// ResourceDictionaryLocation.SourceAssembly — резервный словарь ищется в текущей сборке.
 [assembly: ThemeInfo(
-    ResourceDictionaryLocation.None,            //where theme specific resource dictionaries are located
-                                                //(used if a resource is not found in the page,
-                                                // or application resource dictionaries)
-    ResourceDictionaryLocation.SourceAssembly   //where the generic resource dictionary is located
-                                                //(used if a resource is not found in the page,
-                                                // app, or any theme specific resource dictionaries)
+    ResourceDictionaryLocation.None,
+    ResourceDictionaryLocation.SourceAssembly
 )]

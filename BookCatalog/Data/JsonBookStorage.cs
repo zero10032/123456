@@ -9,21 +9,51 @@ using BookCatalog.Models;
 
 namespace BookCatalog.Data
 {
+    /// <summary>
+    /// Реализация <see cref="IBookStorage"/> на основе локального файла JSON в кодировке UTF-8.
+    /// Обеспечивает:
+    /// <list type="bullet">
+    ///   <item>читаемый формат файла с сохранением кириллицы без \uXXXX-экранирования;</item>
+    ///   <item>атомарную запись через временный файл (защита от обрыва записи при сбое);</item>
+    ///   <item>автоматическое резервное копирование повреждённого JSON при ошибке чтения.</item>
+    /// </list>
+    /// </summary>
     public class JsonBookStorage : IBookStorage
     {
+        // Полный путь к основному файлу базы данных books.json.
         private readonly string _filePath;
+
+        // Единые настройки сериализации для сохранения и загрузки.
         private readonly JsonSerializerOptions _options;
 
+        /// <summary>
+        /// Полный путь к директории данных (по умолчанию <c>&lt;BaseDirectory&gt;/Data</c>).
+        /// Используется также сервисом обложек как корневой каталог для папки <c>Covers/</c>.
+        /// </summary>
         public string DataDirectory { get; }
 
+        /// <summary>
+        /// Полный путь к файлу хранилища (<c>books.json</c>).
+        /// </summary>
         public string FilePath => _filePath;
 
+        /// <summary>
+        /// Инициализирует JSON-хранилище и гарантирует существование директории данных.
+        /// </summary>
+        /// <param name="customFilePath">
+        /// Необязательный пользовательский путь к файлу (удобно для модульных тестов
+        /// и переносимых профилей); если не задан, используется <c>Data/books.json</c>
+        /// рядом с исполняемым файлом.
+        /// </param>
         public JsonBookStorage(string? customFilePath = null)
         {
             _options = new JsonSerializerOptions
             {
+                // Форматированный JSON удобен для ручного просмотра и контроля версий.
                 WriteIndented = true,
+                // Допускаем различие регистра ключей при чтении файлов, отредактированных вручную.
                 PropertyNameCaseInsensitive = true,
+                // Записываем кириллические символы напрямую вместо Unicode-последовательностей \u0414.
                 Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
             };
 
@@ -41,20 +71,35 @@ namespace BookCatalog.Data
                 _filePath = Path.Combine(DataDirectory, "books.json");
             }
 
+            // Создаём директорию заранее, если она отсутствует (идемпотентная операция).
             Directory.CreateDirectory(DataDirectory);
         }
 
+        /// <summary>
+        /// Атомарно сохраняет коллекцию книг на диск: сначала сериализует во временный
+        /// файл <c>.tmp</c>, затем заменяет основной файл операцией <see cref="File.Move(string, string, bool)"/>.
+        /// Это исключает порчу <c>books.json</c> при неожиданном отключении питания или сбое.
+        /// </summary>
+        /// <param name="books">Коллекция книг для сериализации.</param>
         public void Save(IEnumerable<Book> books)
         {
+            // На случай, если папку Data удалили во время работы приложения.
             Directory.CreateDirectory(DataDirectory);
 
             string json = JsonSerializer.Serialize(books, _options);
             string tempPath = _filePath + ".tmp";
 
             File.WriteAllText(tempPath, json, Encoding.UTF8);
+            // Перезапись целевого файла в одном шаге файловой системы.
             File.Move(tempPath, _filePath, overwrite: true);
         }
 
+        /// <summary>
+        /// Загружает список книг из JSON-файла с санитизацией полей.
+        /// При отсутствии файла, пустом содержимом или повреждении структуры
+        /// безопасно возвращает пустой список (предварительно сохранив .bak-копию битого файла).
+        /// </summary>
+        /// <returns>Восстановленный список книг.</returns>
         public List<Book> Load()
         {
             if (!File.Exists(_filePath))
@@ -69,6 +114,7 @@ namespace BookCatalog.Data
                 var loaded = JsonSerializer.Deserialize<List<Book>>(json, _options)
                              ?? new List<Book>();
 
+                // Нормализуем потенциально некорректные значения после ручной правки JSON.
                 foreach (var book in loaded)
                 {
                     book.Author ??= new Author();
@@ -82,11 +128,16 @@ namespace BookCatalog.Data
             }
             catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
             {
+                // Сохраняем повреждённый файл для возможного ручного восстановления данных.
                 TryBackupCorruptedFile();
                 return new List<Book>();
             }
         }
 
+        /// <summary>
+        /// Пытается создать резервную копию повреждённого файла данных с меткой времени.
+        /// Ошибки внутри метода подавляются, чтобы запуск приложения не прерывался.
+        /// </summary>
         private void TryBackupCorruptedFile()
         {
             try
@@ -100,7 +151,7 @@ namespace BookCatalog.Data
             }
             catch
             {
-                // Ignore backup errors so application startup never fails.
+                // Игнорируем сбой резервного копирования, чтобы не заблокировать старт программы.
             }
         }
     }

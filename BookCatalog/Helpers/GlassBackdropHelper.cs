@@ -6,12 +6,21 @@ using System.Windows.Media;
 namespace BookCatalog.Helpers
 {
     /// <summary>
-    /// Attaches a GPU-accelerated frosted glass blur behind a Border by sampling
-    /// a dedicated sibling backdrop Visual (never the parent container itself, preventing
-    /// VisualBrush recursion). Keeps foreground text and controls crisp ClearType.
+    /// Присоединяемые свойства (Attached Properties) для построения эффекта матового
+    /// размытия подложки за панелями <see cref="Border"/> с использованием стандартных средств WPF.
+    /// <para>
+    /// Принцип работы: <see cref="VisualBrush"/> проецирует только выделенный соседний
+    /// фоновый слой (<see cref="BackdropSourceProperty"/>), а не родительский контейнер,
+    /// что полностью исключает бесконечную рекурсию отрисовки. Размытие (<c>BlurEffect</c>)
+    /// применяется к отдельному нижнему слою, благодаря чему текст и элементы управления
+    /// сверху сохраняют максимальную чёткость ClearType.
+    /// </para>
     /// </summary>
     public static class GlassBackdropHelper
     {
+        /// <summary>
+        /// Визуальный элемент-источник фона, который проецируется под панель.
+        /// </summary>
         public static readonly DependencyProperty BackdropSourceProperty =
             DependencyProperty.RegisterAttached(
                 "BackdropSource",
@@ -19,6 +28,10 @@ namespace BookCatalog.Helpers
                 typeof(GlassBackdropHelper),
                 new PropertyMetadata(null, OnBackdropPropertyChanged));
 
+        /// <summary>
+        /// Целевой элемент, координаты которого задают вырезаемый прямоугольник (<c>Viewbox</c>) фона.
+        /// Если не указан, используются координаты самого <see cref="Border"/>.
+        /// </summary>
         public static readonly DependencyProperty TargetElementProperty =
             DependencyProperty.RegisterAttached(
                 "TargetElement",
@@ -26,23 +39,31 @@ namespace BookCatalog.Helpers
                 typeof(GlassBackdropHelper),
                 new PropertyMetadata(null, OnBackdropPropertyChanged));
 
+        /// <summary>Задаёт источник фона для элемента.</summary>
         public static void SetBackdropSource(DependencyObject element, Visual? value)
             => element.SetValue(BackdropSourceProperty, value);
 
+        /// <summary>Возвращает источник фона для элемента.</summary>
         public static Visual? GetBackdropSource(DependencyObject element)
             => (Visual?)element.GetValue(BackdropSourceProperty);
 
+        /// <summary>Задаёт целевой элемент позиционирования проекции.</summary>
         public static void SetTargetElement(DependencyObject element, FrameworkElement? value)
             => element.SetValue(TargetElementProperty, value);
 
+        /// <summary>Возвращает целевой элемент позиционирования проекции.</summary>
         public static FrameworkElement? GetTargetElement(DependencyObject element)
             => (FrameworkElement?)element.GetValue(TargetElementProperty);
 
+        /// <summary>
+        /// Переподписывается на события жизненного цикла и компоновки целевого <see cref="Border"/>.
+        /// </summary>
         private static void OnBackdropPropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             if (d is not Border host)
                 return;
 
+            // Сначала снимаем старые подписки, чтобы избежать дублирования при смене свойств.
             host.Loaded -= Host_Loaded;
             host.Unloaded -= Host_Unloaded;
             host.SizeChanged -= Host_SizeChanged;
@@ -62,6 +83,10 @@ namespace BookCatalog.Helpers
                 UpdateVisualBrush(host);
         }
 
+        /// <summary>
+        /// Освобождает подписки при выгрузке элемента из визуального дерева,
+        /// предотвращая утечки памяти и лишние расчёты координат.
+        /// </summary>
         private static void Host_Unloaded(object sender, RoutedEventArgs e)
         {
             if (sender is Border host)
@@ -83,6 +108,10 @@ namespace BookCatalog.Helpers
                 UpdateVisualBrush(host);
         }
 
+        /// <summary>
+        /// Пересчитывает координаты панели относительно фонового слоя и обновляет
+        /// свойство <see cref="VisualBrush.Viewbox"/>.
+        /// </summary>
         private static void UpdateVisualBrush(Border host)
         {
             try
@@ -90,6 +119,7 @@ namespace BookCatalog.Helpers
                 if (GetBackdropSource(host) is not FrameworkElement source || !source.IsLoaded || !host.IsLoaded)
                     return;
 
+                // Пропускаем проход до завершения первичной компоновки размеров.
                 if (source.ActualWidth <= 0 || source.ActualHeight <= 0 ||
                     host.ActualWidth <= 0 || host.ActualHeight <= 0)
                     return;
@@ -104,6 +134,7 @@ namespace BookCatalog.Helpers
                     target.ActualWidth,
                     target.ActualHeight);
 
+                // Повторно используем уже созданную кисть, чтобы не нагружать GC и конвейер отрисовки.
                 if (host.Background is VisualBrush existingBrush && ReferenceEquals(existingBrush.Visual, source))
                 {
                     if (!AreClose(existingBrush.Viewbox, viewbox))
@@ -124,10 +155,14 @@ namespace BookCatalog.Helpers
             }
             catch (InvalidOperationException)
             {
-                // Visuals are temporarily detached from the same presentation source.
+                // Может возникнуть кратковременно, когда элементы временно отключены от общего дерева.
             }
         }
 
+        /// <summary>
+        /// Сравнивает два прямоугольника с допуском 0.5 px, чтобы исключить лишние
+        /// обновления кисти из-за субпиксельного округления.
+        /// </summary>
         private static bool AreClose(Rect a, Rect b)
         {
             const double eps = 0.5;

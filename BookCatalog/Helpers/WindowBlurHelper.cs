@@ -6,34 +6,50 @@ using System.Windows.Media;
 
 namespace BookCatalog.Helpers
 {
+    /// <summary>
+    /// Режимы системной подложки окна (используются переключателем в заголовке).
+    /// </summary>
     public enum GlassBackdropMode
     {
+        /// <summary>Непрозрачный встроенный градиентный фон без размытия рабочего стола.</summary>
         None,
+        /// <summary>Системный материал Mica (Windows 11 22H2+).</summary>
         Mica,
+        /// <summary>Полупрозрачное размытие Acrylic (Windows 11 22H2+ или fallback Windows 10).</summary>
         Acrylic,
+        /// <summary>Вариант Tabbed / Mica Alt (Windows 11 22H2+).</summary>
         MicaAlt
     }
 
     /// <summary>
-    /// Native Windows 10/11 DWM glass backdrop helper.
-    /// - Windows 11 22H2+ (build 22621+): DWMWA_SYSTEMBACKDROP_TYPE + DwmExtendFrameIntoClientArea
-    /// - Windows 11 21H2 (build 22000+): DWMWCP_ROUND, DWMWA_BORDER_COLOR, DWMWA_USE_IMMERSIVE_DARK_MODE
-    /// - Windows 10 (build 18362+): SetWindowCompositionAttribute Acrylic/Blur fallback
+    /// Обёртка над нативными API Desktop Window Manager (DWM) для оформления окна
+    /// в операционных системах Windows 10 и Windows 11:
+    /// <list type="bullet">
+    ///   <item>Windows 11 22H2+ (build 22621+): <c>DWMWA_SYSTEMBACKDROP_TYPE</c> и <c>DwmExtendFrameIntoClientArea</c>;</item>
+    ///   <item>Windows 11 21H2+ (build 22000+): скруглённые углы, цвет рамки, тёмный системный режим;</item>
+    ///   <item>Windows 10: резервная поддержка через <c>SetWindowCompositionAttribute</c>.</item>
+    /// </list>
+    /// Все вызовы защищены проверками версии ОС и блоком <c>try/catch</c>, чтобы
+    /// приложение стабильно работало в любых окружениях.
     /// </summary>
     public static class WindowBlurHelper
     {
+        // Константы атрибутов DWM из заголовочного файла Windows SDK (dwmapi.h).
         private const int DWMWA_USE_IMMERSIVE_DARK_MODE = 20;
         private const int DWMWA_WINDOW_CORNER_PREFERENCE = 33;
         private const int DWMWA_BORDER_COLOR = 34;
         private const int DWMWA_SYSTEMBACKDROP_TYPE = 38;
 
+        // Константа стандартного скругления углов окна в Windows 11.
         private const int DWMWCP_ROUND = 2;
 
+        // Значения перечисления DWM_SYSTEMBACKDROP_TYPE.
         private const int DWMSBT_NONE = 1;
         private const int DWMSBT_MAINWINDOW = 2;      // Mica
         private const int DWMSBT_TRANSIENTWINDOW = 3; // Acrylic
         private const int DWMSBT_TABBEDWINDOW = 4;    // Mica Alt
 
+        /// <summary>Поля расширения клиентской области DWM (значение -1 означает «на всё окно»).</summary>
         [StructLayout(LayoutKind.Sequential)]
         private struct MARGINS
         {
@@ -43,6 +59,7 @@ namespace BookCatalog.Helpers
             public int cyBottomHeight;
         }
 
+        // Состояния политики акцента для недокументированного API Windows 10.
         private enum AccentState
         {
             ACCENT_DISABLED = 0,
@@ -60,7 +77,7 @@ namespace BookCatalog.Helpers
         {
             public AccentState AccentState;
             public int AccentFlags;
-            public uint GradientColor; // 0xAABBGGRR
+            public uint GradientColor; // Формат 0xAABBGGRR
             public int AnimationId;
         }
 
@@ -72,6 +89,7 @@ namespace BookCatalog.Helpers
             public int SizeOfData;
         }
 
+        // Импорт Win32-функций DWM и user32.
         [DllImport("dwmapi.dll", PreserveSig = true)]
         private static extern int DwmSetWindowAttribute(
             IntPtr hwnd,
@@ -89,6 +107,12 @@ namespace BookCatalog.Helpers
             IntPtr hwnd,
             ref WindowCompositionAttributeData data);
 
+        /// <summary>
+        /// Применяет системные атрибуты оформления окна. Если дескриптор HWND ещё не создан,
+        /// откладывает вызов до события <see cref="Window.SourceInitialized"/>.
+        /// </summary>
+        /// <param name="window">Целевое окно WPF.</param>
+        /// <param name="mode">Желаемый режим подложки.</param>
         public static void ApplyGlassChrome(Window window, GlassBackdropMode mode = GlassBackdropMode.Acrylic)
         {
             if (window == null)
@@ -109,6 +133,12 @@ namespace BookCatalog.Helpers
             }
         }
 
+        /// <summary>
+        /// Динамически переключает режим подложки уже открытого окна.
+        /// </summary>
+        /// <param name="window">Окно приложения.</param>
+        /// <param name="mode">Новый режим подложки.</param>
+        /// <returns><c>true</c>, если системный вызов завершился успешно.</returns>
         public static bool SetBackdropMode(Window window, GlassBackdropMode mode)
         {
             if (window == null)
@@ -117,6 +147,9 @@ namespace BookCatalog.Helpers
             return ApplyNativeAttributes(window, mode);
         }
 
+        /// <summary>
+        /// Непосредственно вызывает нативные API DWM / Composition для текущего HWND.
+        /// </summary>
         private static bool ApplyNativeAttributes(Window window, GlassBackdropMode mode)
         {
             try
@@ -128,31 +161,32 @@ namespace BookCatalog.Helpers
                 if (hwnd == IntPtr.Zero)
                     return false;
 
-                // Ensure WPF composition target does not paint an opaque background over DWM glass.
+                // Очищаем цвет цели композиции WPF, иначе поверх DWM-подложки рисуется непрозрачный фон.
                 var source = HwndSource.FromHwnd(hwnd);
                 if (source?.CompositionTarget != null && mode != GlassBackdropMode.None)
                 {
                     source.CompositionTarget.BackgroundColor = Colors.Transparent;
                 }
 
-                // Enable dark immersive mode (Win10 2004+ / Win11)
+                // Активируем тёмную тему системного обрамления окна.
                 int darkMode = 1;
                 DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, ref darkMode, sizeof(int));
 
-                // Windows 11 rounded corners & subtle glass border (build 22000+)
+                // Скруглённые углы и тонкая рамка окна доступны начиная с Windows 11 (build 22000).
                 if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000))
                 {
                     int cornerPreference = DWMWCP_ROUND;
                     DwmSetWindowAttribute(hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, ref cornerPreference, sizeof(int));
 
-                    // COLORREF 0x00BBGGRR
+                    // Формат цвета COLORREF: 0x00BBGGRR.
                     int borderColor = 0x0052463A;
                     DwmSetWindowAttribute(hwnd, DWMWA_BORDER_COLOR, ref borderColor, sizeof(int));
                 }
 
-                // Windows 11 22H2+ native system backdrop (requires extended DWM glass frame!)
+                // Официальный API системной подложки Windows 11 22H2+ (build 22621+).
                 if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22621))
                 {
+                    // Для отображения системного размытия необходимо расширить DWM-рамку на всю клиентскую область.
                     var margins = mode == GlassBackdropMode.None
                         ? new MARGINS { cxLeftWidth = 0, cxRightWidth = 0, cyTopHeight = 0, cyBottomHeight = 0 }
                         : new MARGINS { cxLeftWidth = -1, cxRightWidth = -1, cyTopHeight = -1, cyBottomHeight = -1 };
@@ -170,7 +204,7 @@ namespace BookCatalog.Helpers
                     return hr == 0;
                 }
 
-                // Windows 10 Acrylic / Blur fallback via SetWindowCompositionAttribute
+                // Резервный механизм для Windows 10.
                 return ApplyWindows10CompositionBlur(hwnd, mode);
             }
             catch
@@ -179,6 +213,11 @@ namespace BookCatalog.Helpers
             }
         }
 
+        /// <summary>
+        /// Включает Acrylic / BlurBehind на Windows 10 с помощью <c>SetWindowCompositionAttribute</c>.
+        /// Выделяет неуправляемую память для структуры <see cref="AccentPolicy"/> и обязательно
+        /// освобождает её в блоке <c>finally</c>.
+        /// </summary>
         private static bool ApplyWindows10CompositionBlur(IntPtr hwnd, GlassBackdropMode mode)
         {
             AccentPolicy accent = new AccentPolicy
@@ -190,7 +229,7 @@ namespace BookCatalog.Helpers
                     _ => AccentState.ACCENT_DISABLED
                 },
                 AccentFlags = 2,
-                GradientColor = 0xCC120A07 // 0xAABBGGRR dark translucent tint
+                GradientColor = 0xCC120A07 // Тёмный полупрозрачный оттенок (0xAABBGGRR).
             };
 
             int size = Marshal.SizeOf(accent);
@@ -213,4 +252,3 @@ namespace BookCatalog.Helpers
         }
     }
 }
-
