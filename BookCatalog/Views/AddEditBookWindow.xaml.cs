@@ -15,48 +15,31 @@ namespace BookCatalog.Views
 {
     /// <summary>
     /// Модальное окно создания новой книги и редактирования существующей записи.
-    /// Реализует:
-    /// <list type="bullet">
-    ///   <item>двухколоночную форму (студия обложки + библиографические поля);</item>
-    ///   <item>загрузку изображения обложки через диалог выбора файла или Drag &amp; Drop;</item>
-    ///   <item>живой предпросмотр постера-заглушки с цветом жанра, названием и автором;</item>
-    ///   <item>интерактивный рейтинг 1–5 звёзд с возможностью сброса повторным кликом;</item>
-    ///   <item>строгую проверку ввода со встроенным баннером ошибок (без системных MessageBox);</item>
-    ///   <item>отложенный импорт обложки: файл копируется в <c>Data/Covers/</c> только при сохранении.</item>
-    /// </list>
+    /// Обеспечивает загрузку обложки (диалог или Drag &amp; Drop) с отложенным импортом,
+    /// живой предпросмотр однотонной заглушки по жанру, ввод рейтинга 1–5 и строгую валидацию.
     /// </summary>
     public partial class AddEditBookWindow : Window
     {
-        // Ссылка на редактируемую книгу (null, если открыт режим создания новой записи).
         private readonly Book? _existingBook;
-
-        // Список кнопок интерактивного звёздного рейтинга (1..5) для перекрашивания.
         private readonly List<Button> _starButtons = new();
 
-        // Текущая выбранная оценка пользователя (0 — без оценки).
         private int _selectedRating;
-
-        // Относительный путь к ранее сохранённой обложке редактируемой книги.
         private string? _existingCoverPath;
-
-        // Абсолютный путь к новому выбранному, но ещё не импортированному файлу.
-        // Хранится отдельно, чтобы при нажатии «Отмена» в Data/Covers/ не оставались мусорные файлы.
+        // Новый файл сохраняется только при подтверждении формы (не при выборе),
+        // чтобы при нажатии «Отмена» в Data/Covers/ не оставались лишние копии.
         private string? _pendingCoverSourcePath;
-
-        // Флаг явного удаления обложки пользователем.
         private bool _coverRemoved;
 
         /// <summary>
-        /// Итоговый объект книги, сформированный после успешной валидации и нажатия «Сохранить».
-        /// Доступен вызывающему окну, когда <see cref="Window.ShowDialog()"/> возвращает <c>true</c>.
+        /// Итоговый объект книги, сформированный после успешной валидации.
+        /// Доступен вызывающему коду, когда <see cref="Window.ShowDialog()"/> возвращает <c>true</c>.
         /// </summary>
         public Book ResultBook { get; private set; } = null!;
 
         /// <summary>
-        /// Инициализирует окно в режиме создания (если <paramref name="book"/> равен null)
-        /// либо редактирования переданной книги.
+        /// Создаёт окно в режиме добавления (null) или редактирования переданной книги.
         /// </summary>
-        /// <param name="book">Редактируемая книга или null для добавления новой.</param>
+        /// <param name="book">Редактируемая книга либо null для новой записи.</param>
         public AddEditBookWindow(Book? book = null)
         {
             InitializeComponent();
@@ -68,7 +51,6 @@ namespace BookCatalog.Views
 
             if (_existingBook != null)
             {
-                // Режим редактирования: заполняем все поля текущими данными книги.
                 WindowTitle.Text = "Редактирование книги";
                 Title = "Редактирование книги";
                 SaveButton.Content = "Сохранить изменения";
@@ -87,7 +69,6 @@ namespace BookCatalog.Views
             }
             else
             {
-                // Режим добавления: выбираем первый жанр и подставляем текущий год по умолчанию.
                 GenreComboBox.SelectedIndex = 0;
                 YearTextBox.Text = DateTime.Now.Year.ToString();
             }
@@ -97,10 +78,6 @@ namespace BookCatalog.Views
             UpdatePlaceholderText();
         }
 
-        /// <summary>
-        /// Заполняет выпадающий список жанров из <see cref="BookManager.DefaultGenres"/>.
-        /// Если у редактируемой книги указан нестандартный жанр, сохраняет его в списке.
-        /// </summary>
         private void PopulateGenres()
         {
             GenreComboBox.Items.Clear();
@@ -117,9 +94,6 @@ namespace BookCatalog.Views
             }
         }
 
-        /// <summary>
-        /// Выбирает указанный жанр в списке без учёта регистра.
-        /// </summary>
         private void SelectGenre(string? genre)
         {
             if (string.IsNullOrWhiteSpace(genre))
@@ -140,10 +114,6 @@ namespace BookCatalog.Views
             GenreComboBox.SelectedIndex = 0;
         }
 
-        /// <summary>
-        /// Программно формирует ряд из 5 интерактивных кнопок-звёзд для ввода оценки.
-        /// Повторный клик по уже выбранной звезде сбрасывает рейтинг в 0 («Без оценки»).
-        /// </summary>
         private void BuildStarButtons()
         {
             StarRatingPanel.Children.Clear();
@@ -151,19 +121,18 @@ namespace BookCatalog.Views
 
             for (int i = 1; i <= 5; i++)
             {
-                // Захватываем копию переменной цикла для корректной работы замыкания.
                 int starValue = i;
                 var btn = new Button
                 {
                     Content = "★",
-                    Width = 28,
-                    Height = 28,
-                    FontSize = 18,
+                    Width = 26,
+                    Height = 26,
+                    FontSize = 17,
                     Padding = new Thickness(0),
                     Background = Brushes.Transparent,
                     BorderThickness = new Thickness(0),
                     Cursor = Cursors.Hand,
-                    Style = (Style)FindResource("IconGlassButton"),
+                    Style = (Style)FindResource("IconButton"),
                     ToolTip = $"Оценка: {starValue} из 5 (повторный клик сбросит)"
                 };
 
@@ -178,40 +147,33 @@ namespace BookCatalog.Views
             }
         }
 
-        /// <summary>
-        /// Перекрашивает звёзды рейтинга и обновляет числовую подпись («4/5» или «—»).
-        /// </summary>
         private void UpdateStarVisuals()
         {
-            var goldBrush = (Brush)FindResource("RatingGoldBrush");
-            var dimBrush = new SolidColorBrush(Color.FromArgb(0x55, 0xB6, 0xC2, 0xD4));
+            var activeBrush = (Brush)FindResource("RatingInkBrush");
+            var emptyBrush = (Brush)FindResource("RatingEmptyBrush");
 
             for (int i = 0; i < _starButtons.Count; i++)
             {
-                _starButtons[i].Foreground = (i + 1) <= _selectedRating ? goldBrush : dimBrush;
+                _starButtons[i].Foreground = (i + 1) <= _selectedRating ? activeBrush : emptyBrush;
             }
 
             RatingLabelText.Text = _selectedRating > 0 ? $"{_selectedRating}/5" : "—";
         }
 
-        /// <summary>
-        /// Обновляет текст и градиент заглушки обложки в реальном времени при вводе данных.
-        /// </summary>
         private void UpdatePlaceholderText()
         {
             string title = TitleTextBox.Text.Trim();
             string author = $"{FirstNameTextBox.Text.Trim()} {LastNameTextBox.Text.Trim()}".Trim();
             string genre = GenreComboBox.SelectedItem?.ToString() ?? "Другое";
+            GenrePalette palette = GenrePalette.Get(genre);
 
             PreviewTitleText.Text = string.IsNullOrEmpty(title) ? "Название книги" : title;
+            PreviewTitleText.Foreground = palette.CoverInk;
             PreviewAuthorText.Text = string.IsNullOrEmpty(author) ? "Автор" : author;
-            CoverDropZone.Background = GenrePalette.Get(genre).PosterGradient;
+            PreviewAuthorText.Foreground = palette.CoverMutedInk;
+            CoverDropZone.Background = palette.CoverFill;
         }
 
-        /// <summary>
-        /// Загружает превью выбранной или существующей обложки.
-        /// Если изображение отсутствует или было снято, возвращает градиентный постер-заглушку.
-        /// </summary>
         private void UpdateCoverPreview()
         {
             string? previewSource = _coverRemoved
@@ -238,9 +200,6 @@ namespace BookCatalog.Views
             }
         }
 
-        /// <summary>
-        /// Проверяет файл изображения перед показом превью и откладывает импорт до сохранения.
-        /// </summary>
         private void TrySelectCoverFile(string filePath)
         {
             if (!CoverImageService.ValidateImageFile(filePath, out string error))
@@ -255,7 +214,6 @@ namespace BookCatalog.Views
             UpdateCoverPreview();
         }
 
-        /// <summary>Открывает стандартный системный диалог выбора файла обложки.</summary>
         private void PickCoverFile()
         {
             var dialog = new OpenFileDialog
@@ -271,27 +229,20 @@ namespace BookCatalog.Views
             }
         }
 
-        /// <summary>Показывает встроенный баннер ошибки валидации.</summary>
         private void ShowValidationError(string message)
         {
             ValidationText.Text = message;
             ValidationBanner.Visibility = Visibility.Visible;
         }
 
-        /// <summary>Скрывает баннер ошибки валидации.</summary>
         private void HideValidationError()
         {
             ValidationBanner.Visibility = Visibility.Collapsed;
             ValidationText.Text = string.Empty;
         }
 
-        // ---------------------------------------------------------------------
-        // Обработчики событий полей ввода и зоны обложки
-        // ---------------------------------------------------------------------
-
         private void PreviewFields_Changed(object sender, TextChangedEventArgs e)
         {
-            // Пропускаем вызовы во время разбора XAML (до полной загрузки окна).
             if (!IsLoaded)
                 return;
 
@@ -358,11 +309,6 @@ namespace BookCatalog.Views
             e.Handled = true;
         }
 
-        /// <summary>
-        /// Выполняет полную валидацию формы, при необходимости импортирует выбранную обложку
-        /// в каталог <c>Data/Covers/</c>, формирует <see cref="ResultBook"/> и закрывает окно
-        /// с результатом <c>DialogResult = true</c>.
-        /// </summary>
         private void SaveButton_Click(object sender, RoutedEventArgs e)
         {
             HideValidationError();
@@ -396,7 +342,6 @@ namespace BookCatalog.Views
                 return;
             }
 
-            // Разрешаем текущий год + 1 на случай предзаказанных/анонсированных изданий.
             int maxYear = DateTime.Now.Year + 1;
             if (!int.TryParse(YearTextBox.Text.Trim(), out int year) || year < 1 || year > maxYear)
             {
@@ -412,7 +357,6 @@ namespace BookCatalog.Views
                 return;
             }
 
-            // Определяем итоговый путь к обложке: снята, импортируется новая или остаётся прежняя.
             string? finalCoverPath = _existingCoverPath;
             if (_coverRemoved)
             {
@@ -455,18 +399,12 @@ namespace BookCatalog.Views
             DialogResult = false;
         }
 
-        /// <summary>Позволяет перемещать модальное окно перетаскиванием за область заголовка.</summary>
         private void Header_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
             if (e.ButtonState == MouseButtonState.Pressed)
                 DragMove();
         }
 
-        /// <summary>
-        /// Закрывает окно по клавише Esc.
-        /// Клавиша Enter намеренно не назначена кнопкой по умолчанию, чтобы пользователь
-        /// мог свободно переносить строки в многострочном поле описания.
-        /// </summary>
         private void Window_KeyDown(object sender, KeyEventArgs e)
         {
             if (e.Key == Key.Escape)

@@ -15,56 +15,42 @@ namespace BookCatalog.Views
 {
     /// <summary>
     /// Главное окно приложения «Книжный каталог».
-    /// Объединяет:
-    /// <list type="bullet">
-    ///   <item>панель сводной статистики (привязана к <see cref="BookManager"/>);</item>
-    ///   <item>поиск по названию, автору и описанию, фильтр по статусу и жанру, сортировку по 7 критериям;</item>
-    ///   <item>два синхронизированных режима отображения: сетка карточек и таблица (<c>ICollectionView</c>);</item>
-    ///   <item>правую панель инспектора с загрузкой/удалением обложки (включая Drag &amp; Drop);</item>
-    ///   <item>клавиатурные сокращения (<c>Ctrl+N</c>, <c>Ctrl+F</c>, <c>Enter</c>, <c>Delete</c>, <c>Esc</c>);</item>
-    ///   <item>переключатель режима системного фона окна (Аврора / Акрил / Mica).</item>
-    /// </list>
+    /// Объединяет сводную статистику, поиск, фильтрацию по статусу и жанру, сортировку,
+    /// два синхронизированных режима отображения (сетка карточек и таблица),
+    /// панель инспектора с загрузкой обложки (включая Drag &amp; Drop) и горячие клавиши.
     /// </summary>
     public partial class MainWindow : Window
     {
-        // Менеджер доменной логики, выступающий также DataContext окна для KPI-карточек.
         private readonly BookManager _bookManager;
-
-        // Общее представление коллекции (фильтрация, сортировка и синхронизация выбранного элемента
-        // между списком карточек BooksListBox и таблицей BooksDataGrid).
         private readonly ICollectionView _booksView;
 
         /// <summary>
-        /// Инициализирует компоненты окна, подключает хранилище JSON, настраивает
-        /// привязки, фильтрацию, сортировку и первичное состояние панели инспектора.
+        /// Инициализирует окно, подключает JSON-хранилище, настраивает общее представление
+        /// <see cref="ICollectionView"/> и синхронизирует панель инспектора.
         /// </summary>
         public MainWindow()
         {
             InitializeComponent();
 
-            // Подключаем системное оформление окна (на Windows 11 22H2+ включает Acrylic).
-            WindowBlurHelper.ApplyGlassChrome(this, GlassBackdropMode.Acrylic);
+            // Настраиваем светлую системную рамку и скругление углов окна на Windows 11.
+            WindowChromeHelper.ApplyLightChrome(this);
 
-            // Инициализируем хранилище и синхронизируем корневую папку обложек.
             var storage = new JsonBookStorage();
             CoverImageService.DataDirectory = storage.DataDirectory;
 
             _bookManager = new BookManager(storage);
             DataContext = _bookManager;
 
-            // Получаем стандартный ICollectionView поверх ObservableCollection<Book>.
             _booksView = CollectionViewSource.GetDefaultView(_bookManager.Books);
             _booksView.Filter = FilterBookPredicate;
 
-            // Оба режима отображения используют один и тот же _booksView, поэтому выделение
-            // и активные фильтры/сортировка сохраняются при переключении вида.
+            // Общий _booksView сохраняет выделение, поиск, фильтры и сортировку при смене вида.
             BooksListBox.ItemsSource = _booksView;
             BooksDataGrid.ItemsSource = _booksView;
 
             PopulateGenreFilter();
             ApplySort("Default");
 
-            // Автоматически обновляем счётчик «Показано X из Y» и экран пустого состояния.
             _booksView.CollectionChanged += (_, _) => UpdateEmptyAndStatusState();
             _bookManager.PropertyChanged += (_, _) => UpdateEmptyAndStatusState();
 
@@ -78,13 +64,9 @@ namespace BookCatalog.Views
         }
 
         // =====================================================================
-        //  ФИЛЬТРАЦИЯ, СОРТИРОВКА И ОБНОВЛЕНИЕ СОСТОЯНИЯ ИНТЕРФЕЙСА
+        //  ФИЛЬТРАЦИЯ, СОРТИРОВКА И ОБНОВЛЕНИЕ СОСТОЯНИЯ
         // =====================================================================
 
-        /// <summary>
-        /// Формирует список жанров для фильтрации: сначала «Все жанры», затем стандартный
-        /// справочник, затем любые нестандартные жанры, присутствующие в загруженном JSON.
-        /// </summary>
         private void PopulateGenreFilter()
         {
             string? current = GenreComboBox.SelectedItem?.ToString();
@@ -107,7 +89,6 @@ namespace BookCatalog.Views
                 GenreComboBox.Items.Add(extra);
             }
 
-            // Сохраняем ранее выбранный пользователем жанр, если он по-прежнему есть в списке.
             if (!string.IsNullOrWhiteSpace(current) && GenreComboBox.Items.Contains(current))
             {
                 GenreComboBox.SelectedItem = current;
@@ -118,10 +99,6 @@ namespace BookCatalog.Views
             }
         }
 
-        /// <summary>
-        /// Предикат комплексной фильтрации <see cref="ICollectionView"/>.
-        /// Одновременно применяет поисковую строку, выбранный жанр и фильтр статуса чтения.
-        /// </summary>
         private bool FilterBookPredicate(object item)
         {
             if (item is not Book book)
@@ -149,11 +126,6 @@ namespace BookCatalog.Views
             return matchesSearch && matchesGenre && matchesStatus;
         }
 
-        /// <summary>
-        /// Применяет выбранную сортировку внутри блока <c>DeferRefresh()</c>,
-        /// чтобы представление перестроилось за один проход.
-        /// </summary>
-        /// <param name="sortKey">Ключ сортировки из <c>Tag</c> выбранного пункта меню.</param>
         private void ApplySort(string sortKey)
         {
             if (_booksView == null)
@@ -179,7 +151,6 @@ namespace BookCatalog.Views
                         _booksView.SortDescriptions.Add(new SortDescription(nameof(Book.Year), ListSortDirection.Ascending));
                         break;
                     case "RatingDesc":
-                        // При равной оценке вторичная сортировка по названию сохраняет стабильный порядок.
                         _booksView.SortDescriptions.Add(new SortDescription(nameof(Book.Rating), ListSortDirection.Descending));
                         _booksView.SortDescriptions.Add(new SortDescription(nameof(Book.Title), ListSortDirection.Ascending));
                         break;
@@ -193,9 +164,6 @@ namespace BookCatalog.Views
             }
         }
 
-        /// <summary>
-        /// Возвращает текущую выбранную книгу из активного режима отображения (карточки или таблица).
-        /// </summary>
         private Book? GetSelectedBook()
         {
             if (BooksListBox?.Visibility == Visibility.Visible)
@@ -204,10 +172,6 @@ namespace BookCatalog.Views
             return BooksDataGrid?.SelectedItem as Book ?? _booksView?.CurrentItem as Book;
         }
 
-        /// <summary>
-        /// Синхронизирует правую панель инспектора с выбранной книгой
-        /// либо показывает заглушку при отсутствии выделения.
-        /// </summary>
         private void UpdateInspector()
         {
             var selected = GetSelectedBook();
@@ -229,10 +193,6 @@ namespace BookCatalog.Views
                 : "Загрузить обложку";
         }
 
-        /// <summary>
-        /// Обновляет строку статуса и контекстное пустое состояние
-        /// («Каталог пока пуст» либо «Ничего не найдено»).
-        /// </summary>
         private void UpdateEmptyAndStatusState()
         {
             if (_booksView == null || _bookManager == null || StatusCountText == null || EmptyStatePanel == null)
@@ -253,7 +213,7 @@ namespace BookCatalog.Views
                 if (totalCount == 0)
                 {
                     EmptyStateTitle.Text = "Каталог пока пуст";
-                    EmptyStateSubtitle.Text = "Добавьте первую книгу, загрузите обложку и начните вести вашу библиотеку.";
+                    EmptyStateSubtitle.Text = "Добавьте первую книгу, при необходимости загрузите обложку и начните вести библиотеку.";
                     EmptyStateActionButton.Content = "Добавить книгу";
                     EmptyStateActionButton.Tag = "Add";
                 }
@@ -267,9 +227,6 @@ namespace BookCatalog.Views
             }
         }
 
-        /// <summary>
-        /// Склоняет слово «книга» по правилам русского языка для счётчика в строке состояния.
-        /// </summary>
         private static string GetBookWord(int count)
         {
             int mod100 = count % 100;
@@ -280,7 +237,6 @@ namespace BookCatalog.Views
             return "книг";
         }
 
-        /// <summary>Сбрасывает строку поиска, фильтр статуса и выбранный жанр.</summary>
         private void ResetFilters()
         {
             SearchTextBox.Text = string.Empty;
@@ -289,10 +245,6 @@ namespace BookCatalog.Views
             _booksView.Refresh();
         }
 
-        /// <summary>
-        /// Обновляет представление, при необходимости выделяет и прокручивает к целевой книге
-        /// в обоих режимах отображения, затем синхронизирует инспектор и строку состояния.
-        /// </summary>
         private void RefreshViewAndInspector(Book? selectBook = null)
         {
             _booksView.Refresh();
@@ -311,10 +263,9 @@ namespace BookCatalog.Views
         }
 
         // =====================================================================
-        //  CRUD-ОПЕРАЦИИ И УПРАВЛЕНИЕ ОБЛОЖКАМИ
+        //  CRUD-ОПЕРАЦИИ И ОБЛОЖКИ
         // =====================================================================
 
-        /// <summary>Открывает окно добавления новой книги и сохраняет результат.</summary>
         private void AddBook()
         {
             var window = new AddEditBookWindow
@@ -330,13 +281,12 @@ namespace BookCatalog.Views
             }
         }
 
-        /// <summary>Открывает окно редактирования для текущей выбранной книги.</summary>
         private void EditSelectedBook()
         {
             var selected = GetSelectedBook();
             if (selected == null)
             {
-                GlassMessageDialog.ShowInfo(
+                AppDialog.ShowInfo(
                     this,
                     "Книга не выбрана",
                     "Выберите книгу в каталоге, чтобы открыть окно редактирования.");
@@ -356,20 +306,19 @@ namespace BookCatalog.Views
             }
         }
 
-        /// <summary>Запрашивает подтверждение и удаляет выбранную книгу вместе с её обложкой.</summary>
         private void DeleteSelectedBook()
         {
             var selected = GetSelectedBook();
             if (selected == null)
             {
-                GlassMessageDialog.ShowInfo(
+                AppDialog.ShowInfo(
                     this,
                     "Книга не выбрана",
                     "Выберите книгу в каталоге, которую хотите удалить.");
                 return;
             }
 
-            bool confirmed = GlassMessageDialog.ConfirmDanger(
+            bool confirmed = AppDialog.ConfirmDanger(
                 this,
                 "Удалить книгу?",
                 $"Книга «{selected.Title}» будет удалена из каталога вместе с загруженной обложкой.",
@@ -391,15 +340,11 @@ namespace BookCatalog.Views
             }
         }
 
-        /// <summary>
-        /// Валидирует, импортирует в <c>Data/Covers/</c> и привязывает обложку к книге
-        /// (используется при загрузке через инспектор или Drag &amp; Drop).
-        /// </summary>
         private void AssignCoverFromFile(Book book, string filePath)
         {
             if (!CoverImageService.ValidateImageFile(filePath, out string error))
             {
-                GlassMessageDialog.ShowWarning(this, "Не удалось загрузить обложку", error);
+                AppDialog.ShowWarning(this, "Не удалось загрузить обложку", error);
                 return;
             }
 
@@ -411,7 +356,7 @@ namespace BookCatalog.Views
             }
             catch (Exception ex)
             {
-                GlassMessageDialog.ShowWarning(this, "Ошибка сохранения изображения", ex.Message);
+                AppDialog.ShowWarning(this, "Ошибка сохранения изображения", ex.Message);
             }
         }
 
@@ -488,10 +433,6 @@ namespace BookCatalog.Views
             UpdateInspector();
         }
 
-        /// <summary>
-        /// Открывает редактирование по двойному клику по карточке или строке таблицы,
-        /// игнорируя двойной клик по интерактивным элементам (<see cref="CheckBox"/>, <see cref="Button"/>).
-        /// </summary>
         private void BooksCollection_MouseDoubleClick(object sender, MouseButtonEventArgs e)
         {
             if (e.OriginalSource is DependencyObject dep)
@@ -502,8 +443,7 @@ namespace BookCatalog.Views
                     if (element is CheckBox or Button)
                         return;
 
-                    // Для Run/текстовых элементов логического дерева VisualTreeHelper.GetParent
-                    // бросает InvalidOperationException, поэтому разделяем ветки обхода.
+                    // Для текстовых элементов Run/Inline используем LogicalTreeHelper.
                     if (element is System.Windows.Media.Visual or System.Windows.Media.Media3D.Visual3D)
                         element = System.Windows.Media.VisualTreeHelper.GetParent(element);
                     else
@@ -531,7 +471,6 @@ namespace BookCatalog.Views
                 ResetFilters();
         }
 
-        // Загрузка, удаление и Drag & Drop обложки прямо в панели инспектора.
         private void InspectorUploadCoverButton_Click(object sender, RoutedEventArgs e)
             => PickInspectorCover();
 
@@ -565,31 +504,6 @@ namespace BookCatalog.Views
 
             _bookManager.SetBookCover(selected, null);
             UpdateInspector();
-        }
-
-        /// <summary>
-        /// Переключает системный режим подложки главного окна и прозрачность фонового слоя.
-        /// </summary>
-        private void BackdropMode_Changed(object sender, RoutedEventArgs e)
-        {
-            if (!IsLoaded)
-                return;
-
-            if (BackdropAuroraRadio.IsChecked == true)
-            {
-                WindowBlurHelper.SetBackdropMode(this, GlassBackdropMode.None);
-                AuroraBackdropLayer.Opacity = 1.0;
-            }
-            else if (BackdropMicaRadio.IsChecked == true)
-            {
-                WindowBlurHelper.SetBackdropMode(this, GlassBackdropMode.Mica);
-                AuroraBackdropLayer.Opacity = 0.72;
-            }
-            else
-            {
-                WindowBlurHelper.SetBackdropMode(this, GlassBackdropMode.Acrylic);
-                AuroraBackdropLayer.Opacity = 0.80;
-            }
         }
 
         private void InspectorCover_DragEnter(object sender, DragEventArgs e)
@@ -632,7 +546,7 @@ namespace BookCatalog.Views
         }
 
         // =====================================================================
-        //  КЛАВИАТУРНЫЕ СОКРАЩЕНИЯ И УПРАВЛЕНИЕ ОКНОМ
+        //  ГОРЯЧИЕ КЛАВИШИ И УПРАВЛЕНИЕ ОКНОМ
         // =====================================================================
 
         private void MainWindow_KeyDown(object sender, KeyEventArgs e)
@@ -654,8 +568,6 @@ namespace BookCatalog.Views
                 return;
             }
 
-            // Когда фокус находится в поле поиска, не перехватываем Enter/Delete,
-            // но разрешаем быстро сбросить поисковый запрос клавишей Esc.
             if (Keyboard.FocusedElement is TextBox)
             {
                 if (e.Key == Key.Escape && !string.IsNullOrEmpty(SearchTextBox.Text))
@@ -678,7 +590,6 @@ namespace BookCatalog.Views
             }
         }
 
-        /// <summary>Перетаскивание окна или разворачивание по двойному клику по заголовку.</summary>
         private void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
             if (e.ClickCount == 2)
@@ -709,10 +620,6 @@ namespace BookCatalog.Views
         private void CloseButton_Click(object sender, RoutedEventArgs e)
             => Close();
 
-        /// <summary>
-        /// Компенсирует выход рамки за край экрана в развёрнутом состоянии
-        /// (стандартная особенность Windows при использовании <c>WindowChrome</c>).
-        /// </summary>
         private void MainWindow_StateChanged(object? sender, EventArgs e)
         {
             if (WindowState == WindowState.Maximized)

@@ -1,0 +1,77 @@
+<Window x:Class="BookCatalog.Views.AppDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:BookCatalog.Controls"
+        Title="Сообщение"
+        Width="420"
+        SizeToContent="Height"
+        ResizeMode="NoResize"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        KeyDown="Window_KeyDown">
+
+    <Grid Margin="16">
+        <controls:SquircleBorder Background="{StaticResource SurfaceBrush}"
+                                 CornerRadius="18"
+                                 CornerSmoothing="0.6"
+                                 Effect="{StaticResource FloatingShadow}"
+                                 IsHitTestVisible="False"/>
+
+        <controls:SquircleBorder Background="Transparent"
+                                 BorderBrush="{StaticResource BorderBrush}"
+                                 BorderThickness="1"
+                                 CornerRadius="18"
+                                 CornerSmoothing="0.6"
+                                 Padding="24,22,24,20">
+            <StackPanel>
+                <StackPanel Background="Transparent"
+                            MouseLeftButtonDown="Header_MouseLeftButtonDown"
+                            Margin="0,0,0,12">
+                    <TextBlock x:Name="DialogTitleText"
+                               Text="Уведомление"
+                               FontFamily="{StaticResource EditorialFontFamily}"
+                               FontSize="19"
+                               FontWeight="Bold"
+                               Foreground="{StaticResource TextPrimaryBrush}"
+                               TextWrapping="Wrap"/>
+
+                    <TextBlock x:Name="DialogSubtitleText"
+                               Text=""
+                               FontSize="12.5"
+                               Foreground="{StaticResource TextMutedBrush}"
+                               Visibility="Collapsed"
+                               Margin="0,3,0,0"/>
+                </StackPanel>
+
+                <TextBlock x:Name="MessageText"
+                           Text=""
+                           FontSize="13.5"
+                           LineHeight="20"
+                           Foreground="{StaticResource TextSecondaryBrush}"
+                           TextWrapping="Wrap"
+                           Margin="0,0,0,22"/>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button x:Name="CancelButton"
+                            Content="Отмена"
+                            MinWidth="96"
+                            Height="36"
+                            Margin="0,0,8,0"
+                            Style="{StaticResource SecondaryButton}"
+                            Visibility="Collapsed"
+                            Click="CancelButton_Click"/>
+
+                    <Button x:Name="ConfirmButton"
+                            Content="Понятно"
+                            MinWidth="104"
+                            Height="36"
+                            Style="{StaticResource PrimaryButton}"
+                            Click="ConfirmButton_Click"/>
+                </StackPanel>
+            </StackPanel>
+        </controls:SquircleBorder>
+    </Grid>
+</Window>

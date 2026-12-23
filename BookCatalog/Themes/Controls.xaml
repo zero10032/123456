@@ -1,15 +1,16 @@
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:BookCatalog.Controls">
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="Colors.xaml"/>
     </ResourceDictionary.MergedDictionaries>
 
-<!-- ===================================================================== -->
-    <!--  BASE WINDOW & TEXTBLOCK                                              -->
+    <!-- ===================================================================== -->
+    <!--  БАЗОВЫЕ СТИЛИ ОКНА И ТЕКСТА                                          -->
     <!-- ===================================================================== -->
     <Style TargetType="Window">
-        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Background" Value="{StaticResource CanvasBrush}"/>
         <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
         <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
         <Setter Property="FontSize" Value="13"/>
@@ -24,24 +25,15 @@
         <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
     </Style>
 
-    <!-- Field Label Style -->
     <Style x:Key="FieldLabelStyle" TargetType="TextBlock">
         <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
         <Setter Property="FontSize" Value="12"/>
-        <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="Margin" Value="2,0,0,6"/>
-    </Style>
-
-    <!-- Glass Card Container Style -->
-    <Style x:Key="GlassPanelStyle" TargetType="Border">
-        <Setter Property="Background" Value="{StaticResource GlassSurfaceBrush}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource GlassRimBrush}"/>
-        <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="18"/>
+        <Setter Property="FontWeight" Value="Medium"/>
+        <Setter Property="Margin" Value="0,0,0,6"/>
     </Style>
 
     <!-- ===================================================================== -->
-    <!--  LIQUID GLASS SCROLLBAR                                               -->
+    <!--  ПОЛОСЫ ПРОКРУТКИ                                                     -->
     <!-- ===================================================================== -->
     <Style x:Key="ScrollBarTrackButton" TargetType="RepeatButton">
         <Setter Property="OverridesDefaultStyle" Value="True"/>
@@ -56,22 +48,23 @@
         </Setter>
     </Style>
 
-    <Style x:Key="GlassScrollThumb" TargetType="Thumb">
+    <Style x:Key="MinimalScrollThumb" TargetType="Thumb">
         <Setter Property="OverridesDefaultStyle" Value="True"/>
         <Setter Property="IsTabStop" Value="False"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Thumb">
-                    <Border x:Name="ThumbBorder"
-                            Background="#3DFFFFFF"
-                            CornerRadius="4"
-                            Margin="1"/>
+                    <controls:SquircleBorder x:Name="ThumbShape"
+                                             Background="#D5D0C7"
+                                             CornerRadius="3"
+                                             CornerSmoothing="0.6"
+                                             Margin="1"/>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="ThumbBorder" Property="Background" Value="#66FFFFFF"/>
+                            <Setter TargetName="ThumbShape" Property="Background" Value="#B2ACA1"/>
                         </Trigger>
                         <Trigger Property="IsDragging" Value="True">
-                            <Setter TargetName="ThumbBorder" Property="Background" Value="#997DD3FC"/>
+                            <Setter TargetName="ThumbShape" Property="Background" Value="#8E887E"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -84,7 +77,7 @@
         <Setter Property="Background" Value="Transparent"/>
         <Style.Triggers>
             <Trigger Property="Orientation" Value="Vertical">
-                <Setter Property="Width" Value="9"/>
+                <Setter Property="Width" Value="8"/>
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="{x:Type ScrollBar}">
@@ -99,7 +92,7 @@
                                                       Command="ScrollBar.LineDownCommand"/>
                                     </Track.IncreaseRepeatButton>
                                     <Track.Thumb>
-                                        <Thumb Style="{StaticResource GlassScrollThumb}"/>
+                                        <Thumb Style="{StaticResource MinimalScrollThumb}"/>
                                     </Track.Thumb>
                                 </Track>
                             </Grid>
@@ -109,7 +102,7 @@
             </Trigger>
 
             <Trigger Property="Orientation" Value="Horizontal">
-                <Setter Property="Height" Value="9"/>
+                <Setter Property="Height" Value="8"/>
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="{x:Type ScrollBar}">
@@ -124,7 +117,7 @@
                                                       Command="ScrollBar.LineRightCommand"/>
                                     </Track.IncreaseRepeatButton>
                                     <Track.Thumb>
-                                        <Thumb Style="{StaticResource GlassScrollThumb}"/>
+                                        <Thumb Style="{StaticResource MinimalScrollThumb}"/>
                                     </Track.Thumb>
                                 </Track>
                             </Grid>
@@ -136,16 +129,17 @@
     </Style>
 
     <!-- ===================================================================== -->
-    <!--  LIQUID GLASS TEXTBOX (Single-line & Multiline)                       -->
+    <!--  ПОЛЯ ВВОДА (ОДНОСТРОЧНОЕ И МНОГОСТРОЧНОЕ)                            -->
     <!-- ===================================================================== -->
     <Style TargetType="{x:Type TextBox}">
-        <Setter Property="Background" Value="{StaticResource GlassInputBrush}"/>
+        <Setter Property="Background" Value="{StaticResource SurfaceBrush}"/>
         <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource GlassRimSubtleBrush}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="Padding" Value="12,0"/>
-        <Setter Property="CaretBrush" Value="{StaticResource AccentCyanBrush}"/>
-        <Setter Property="SelectionBrush" Value="#6638BDF8"/>
+        <Setter Property="CaretBrush" Value="{StaticResource TextPrimaryBrush}"/>
+        <Setter Property="SelectionBrush" Value="#D6D1C7"/>
+        <Setter Property="SelectionTextBrush" Value="{StaticResource TextPrimaryBrush}"/>
         <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
         <Setter Property="FontSize" Value="13"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
@@ -153,21 +147,13 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type TextBox}">
-                    <Border x:Name="RootBorder"
-                            Background="{TemplateBinding Background}"
-                            BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="12"
-                            SnapsToDevicePixels="True">
+                    <controls:SquircleBorder x:Name="RootFrame"
+                                             Background="{TemplateBinding Background}"
+                                             BorderBrush="{TemplateBinding BorderBrush}"
+                                             BorderThickness="1"
+                                             CornerRadius="10"
+                                             CornerSmoothing="0.6">
                         <Grid>
-                            <!-- Subtle top specular reflection -->
-                            <Border CornerRadius="11,11,0,0"
-                                    Height="14"
-                                    VerticalAlignment="Top"
-                                    IsHitTestVisible="False"
-                                    Background="{StaticResource GlassTopSheenBrush}"
-                                    Opacity="0.35"/>
-
                             <ScrollViewer x:Name="PART_ContentHost"
                                           Margin="{TemplateBinding Padding}"
                                           VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
@@ -186,7 +172,7 @@
                                        Visibility="Collapsed"
                                        FontSize="{TemplateBinding FontSize}"/>
                         </Grid>
-                    </Border>
+                    </controls:SquircleBorder>
                     <ControlTemplate.Triggers>
                         <Trigger Property="Text" Value="">
                             <Setter TargetName="PlaceholderText" Property="Visibility" Value="Visible"/>
@@ -195,15 +181,13 @@
                             <Setter TargetName="PlaceholderText" Property="Visibility" Value="Visible"/>
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="RootBorder" Property="Background" Value="{StaticResource GlassInputHoverBrush}"/>
-                            <Setter TargetName="RootBorder" Property="BorderBrush" Value="{StaticResource GlassRimBrush}"/>
+                            <Setter TargetName="RootFrame" Property="BorderBrush" Value="{StaticResource BorderStrongBrush}"/>
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="RootBorder" Property="Background" Value="{StaticResource GlassInputFocusedBrush}"/>
-                            <Setter TargetName="RootBorder" Property="BorderBrush" Value="{StaticResource GlassRimActiveBrush}"/>
+                            <Setter TargetName="RootFrame" Property="BorderBrush" Value="{StaticResource BorderActiveBrush}"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="RootBorder" Property="Opacity" Value="0.5"/>
+                            <Setter TargetName="RootFrame" Property="Opacity" Value="0.5"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -211,7 +195,7 @@
         </Setter>
     </Style>
 
-    <Style x:Key="GlassMultilineTextBox" TargetType="{x:Type TextBox}" BasedOn="{StaticResource {x:Type TextBox}}">
+    <Style x:Key="MultilineTextBoxStyle" TargetType="{x:Type TextBox}" BasedOn="{StaticResource {x:Type TextBox}}">
         <Setter Property="AcceptsReturn" Value="True"/>
         <Setter Property="TextWrapping" Value="Wrap"/>
         <Setter Property="VerticalContentAlignment" Value="Top"/>
@@ -220,20 +204,13 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type TextBox}">
-                    <Border x:Name="RootBorder"
-                            Background="{TemplateBinding Background}"
-                            BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="12"
-                            SnapsToDevicePixels="True">
+                    <controls:SquircleBorder x:Name="RootFrame"
+                                             Background="{TemplateBinding Background}"
+                                             BorderBrush="{TemplateBinding BorderBrush}"
+                                             BorderThickness="1"
+                                             CornerRadius="10"
+                                             CornerSmoothing="0.6">
                         <Grid>
-                            <Border CornerRadius="11,11,0,0"
-                                    Height="16"
-                                    VerticalAlignment="Top"
-                                    IsHitTestVisible="False"
-                                    Background="{StaticResource GlassTopSheenBrush}"
-                                    Opacity="0.3"/>
-
                             <ScrollViewer x:Name="PART_ContentHost"
                                           Margin="{TemplateBinding Padding}"
                                           VerticalScrollBarVisibility="Auto"
@@ -251,7 +228,7 @@
                                        Visibility="Collapsed"
                                        FontSize="{TemplateBinding FontSize}"/>
                         </Grid>
-                    </Border>
+                    </controls:SquircleBorder>
                     <ControlTemplate.Triggers>
                         <Trigger Property="Text" Value="">
                             <Setter TargetName="PlaceholderText" Property="Visibility" Value="Visible"/>
@@ -260,12 +237,10 @@
                             <Setter TargetName="PlaceholderText" Property="Visibility" Value="Visible"/>
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="RootBorder" Property="Background" Value="{StaticResource GlassInputHoverBrush}"/>
-                            <Setter TargetName="RootBorder" Property="BorderBrush" Value="{StaticResource GlassRimBrush}"/>
+                            <Setter TargetName="RootFrame" Property="BorderBrush" Value="{StaticResource BorderStrongBrush}"/>
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="RootBorder" Property="Background" Value="{StaticResource GlassInputFocusedBrush}"/>
-                            <Setter TargetName="RootBorder" Property="BorderBrush" Value="{StaticResource GlassRimActiveBrush}"/>
+                            <Setter TargetName="RootFrame" Property="BorderBrush" Value="{StaticResource BorderActiveBrush}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -274,57 +249,48 @@
     </Style>
 
     <!-- ===================================================================== -->
-    <!--  LIQUID GLASS COMBOBOX (Fully custom, ZERO Aero fallback!)            -->
+    <!--  ВЫПАДАЮЩИЙ СПИСОК                                                    -->
     <!-- ===================================================================== -->
-    <ControlTemplate x:Key="GlassComboBoxToggleTemplate" TargetType="ToggleButton">
-        <Border x:Name="ToggleBorder"
-                Background="{TemplateBinding Background}"
-                BorderBrush="{TemplateBinding BorderBrush}"
-                BorderThickness="{TemplateBinding BorderThickness}"
-                CornerRadius="12"
-                SnapsToDevicePixels="True">
+    <ControlTemplate x:Key="ComboBoxToggleTemplate" TargetType="ToggleButton">
+        <controls:SquircleBorder x:Name="ToggleFrame"
+                                 Background="{TemplateBinding Background}"
+                                 BorderBrush="{TemplateBinding BorderBrush}"
+                                 BorderThickness="1"
+                                 CornerRadius="10"
+                                 CornerSmoothing="0.6">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="32"/>
+                    <ColumnDefinition Width="30"/>
                 </Grid.ColumnDefinitions>
-                <Border Grid.ColumnSpan="2"
-                        CornerRadius="11,11,0,0"
-                        Height="14"
-                        VerticalAlignment="Top"
-                        IsHitTestVisible="False"
-                        Background="{StaticResource GlassTopSheenBrush}"
-                        Opacity="0.35"/>
                 <Path x:Name="Chevron"
                       Grid.Column="1"
-                      Data="M 0 0 L 4.5 4.5 L 9 0"
+                      Data="M 0 0 L 4 4 L 8 0"
                       Stroke="{StaticResource TextSecondaryBrush}"
-                      StrokeThickness="1.6"
+                      StrokeThickness="1.4"
                       StrokeStartLineCap="Round"
                       StrokeEndLineCap="Round"
                       StrokeLineJoin="Round"
                       HorizontalAlignment="Center"
                       VerticalAlignment="Center"/>
             </Grid>
-        </Border>
+        </controls:SquircleBorder>
         <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="ToggleBorder" Property="Background" Value="{StaticResource GlassInputHoverBrush}"/>
-                <Setter TargetName="ToggleBorder" Property="BorderBrush" Value="{StaticResource GlassRimBrush}"/>
+                <Setter TargetName="ToggleFrame" Property="BorderBrush" Value="{StaticResource BorderStrongBrush}"/>
                 <Setter TargetName="Chevron" Property="Stroke" Value="{StaticResource TextPrimaryBrush}"/>
             </Trigger>
             <Trigger Property="IsChecked" Value="True">
-                <Setter TargetName="ToggleBorder" Property="Background" Value="{StaticResource GlassInputFocusedBrush}"/>
-                <Setter TargetName="ToggleBorder" Property="BorderBrush" Value="{StaticResource GlassRimActiveBrush}"/>
-                <Setter TargetName="Chevron" Property="Stroke" Value="{StaticResource AccentCyanBrush}"/>
+                <Setter TargetName="ToggleFrame" Property="BorderBrush" Value="{StaticResource BorderActiveBrush}"/>
+                <Setter TargetName="Chevron" Property="Stroke" Value="{StaticResource TextPrimaryBrush}"/>
             </Trigger>
         </ControlTemplate.Triggers>
     </ControlTemplate>
 
     <Style TargetType="{x:Type ComboBox}">
-        <Setter Property="Background" Value="{StaticResource GlassInputBrush}"/>
+        <Setter Property="Background" Value="{StaticResource SurfaceBrush}"/>
         <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource GlassRimSubtleBrush}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="Padding" Value="12,0"/>
         <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
@@ -336,7 +302,7 @@
                 <ControlTemplate TargetType="{x:Type ComboBox}">
                     <Grid>
                         <ToggleButton x:Name="ToggleButton"
-                                      Template="{StaticResource GlassComboBoxToggleTemplate}"
+                                      Template="{StaticResource ComboBoxToggleTemplate}"
                                       Background="{TemplateBinding Background}"
                                       BorderBrush="{TemplateBinding BorderBrush}"
                                       BorderThickness="{TemplateBinding BorderThickness}"
@@ -346,7 +312,7 @@
 
                         <ContentPresenter x:Name="ContentSite"
                                           IsHitTestVisible="False"
-                                          Margin="13,0,34,0"
+                                          Margin="12,0,32,0"
                                           VerticalAlignment="Center"
                                           HorizontalAlignment="Left"
                                           Content="{TemplateBinding SelectionBoxItem}"
@@ -355,25 +321,31 @@
 
                         <Popup x:Name="Popup"
                                Placement="Bottom"
-                               VerticalOffset="6"
+                               VerticalOffset="4"
                                IsOpen="{TemplateBinding IsDropDownOpen}"
                                AllowsTransparency="True"
                                Focusable="False"
                                PopupAnimation="Fade">
-                            <Border Background="{StaticResource GlassPopupBrush}"
-                                    BorderBrush="{StaticResource GlassRimBrush}"
-                                    BorderThickness="1"
-                                    CornerRadius="14"
-                                    Padding="5"
-                                    Margin="0,0,10,12"
-                                    Effect="{StaticResource GlassShadowPopup}"
-                                    MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
-                                <ScrollViewer MaxHeight="260"
-                                              VerticalScrollBarVisibility="Auto"
-                                              SnapsToDevicePixels="True">
-                                    <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
-                                </ScrollViewer>
-                            </Border>
+                            <Grid Margin="6,2,10,12"
+                                  MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
+                                <controls:SquircleBorder Background="{StaticResource SurfaceBrush}"
+                                                         CornerRadius="12"
+                                                         CornerSmoothing="0.6"
+                                                         Effect="{StaticResource FloatingShadow}"
+                                                         IsHitTestVisible="False"/>
+                                <controls:SquircleBorder Background="Transparent"
+                                                         BorderBrush="{StaticResource BorderBrush}"
+                                                         BorderThickness="1"
+                                                         CornerRadius="12"
+                                                         CornerSmoothing="0.6"
+                                                         Padding="4">
+                                    <ScrollViewer MaxHeight="260"
+                                                  VerticalScrollBarVisibility="Auto"
+                                                  SnapsToDevicePixels="True">
+                                        <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
+                                    </ScrollViewer>
+                                </controls:SquircleBorder>
+                            </Grid>
                         </Popup>
                     </Grid>
                     <ControlTemplate.Triggers>
@@ -391,26 +363,27 @@
         <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
         <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
         <Setter Property="FontSize" Value="13"/>
-        <Setter Property="Padding" Value="11,8"/>
+        <Setter Property="Padding" Value="10,7"/>
         <Setter Property="Margin" Value="0,1"/>
         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type ComboBoxItem}">
-                    <Border x:Name="ItemBorder"
-                            Background="{TemplateBinding Background}"
-                            CornerRadius="9"
-                            Padding="{TemplateBinding Padding}">
+                    <controls:SquircleBorder x:Name="ItemFrame"
+                                             Background="{TemplateBinding Background}"
+                                             CornerRadius="8"
+                                             CornerSmoothing="0.6"
+                                             Padding="{TemplateBinding Padding}">
                         <ContentPresenter VerticalAlignment="Center"/>
-                    </Border>
+                    </controls:SquircleBorder>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsHighlighted" Value="True">
-                            <Setter TargetName="ItemBorder" Property="Background" Value="#26FFFFFF"/>
+                            <Setter TargetName="ItemFrame" Property="Background" Value="{StaticResource SurfaceHoverBrush}"/>
                         </Trigger>
                         <Trigger Property="IsSelected" Value="True">
-                            <Setter TargetName="ItemBorder" Property="Background" Value="#3338BDF8"/>
-                            <Setter Property="Foreground" Value="#FFFFFFFF"/>
+                            <Setter TargetName="ItemFrame" Property="Background" Value="{StaticResource SurfaceSelectedBrush}"/>
+                            <Setter Property="FontWeight" Value="Medium"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -419,52 +392,43 @@
     </Style>
 
     <!-- ===================================================================== -->
-    <!--  LIQUID GLASS BUTTONS                                                 -->
+    <!--  КНОПКИ                                                               -->
     <!-- ===================================================================== -->
-    <Style x:Key="PrimaryGlassButton" TargetType="Button">
-        <Setter Property="Background" Value="{StaticResource PrimaryGlassFillBrush}"/>
-        <Setter Property="Foreground" Value="#FFFFFF"/>
-        <Setter Property="BorderBrush" Value="#88BAE6FD"/>
-        <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="Padding" Value="18,0"/>
+    <Style x:Key="PrimaryButton" TargetType="Button">
+        <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
+        <Setter Property="Foreground" Value="{StaticResource AccentTextBrush}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+        <Setter Property="Padding" Value="16,0"/>
         <Setter Property="Height" Value="38"/>
         <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
         <Setter Property="FontSize" Value="13"/>
-        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="FontWeight" Value="Medium"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Grid>
-                        <!-- Glow sits on sibling surface so button text keeps ClearType crispness -->
-                        <Border x:Name="ButtonGlow"
-                                Background="{TemplateBinding Background}"
-                                BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="12"
-                                Effect="{StaticResource PrimaryGlowEffect}"/>
-                        <Border CornerRadius="11,11,0,0"
-                                Height="16"
-                                Margin="1,1,1,0"
-                                VerticalAlignment="Top"
-                                IsHitTestVisible="False"
-                                Background="{StaticResource GlassTopSheenBrush}"/>
-                        <ContentPresenter Margin="{TemplateBinding Padding}"
-                                          HorizontalAlignment="Center"
+                    <controls:SquircleBorder x:Name="BtnFrame"
+                                             Background="{TemplateBinding Background}"
+                                             BorderBrush="{TemplateBinding BorderBrush}"
+                                             BorderThickness="1"
+                                             CornerRadius="10"
+                                             CornerSmoothing="0.6"
+                                             Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center"
                                           VerticalAlignment="Center"/>
-                    </Grid>
+                    </controls:SquircleBorder>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="ButtonGlow" Property="Background" Value="{StaticResource PrimaryGlassHoverBrush}"/>
-                            <Setter TargetName="ButtonGlow" Property="BorderBrush" Value="#CCFFFFFF"/>
+                            <Setter TargetName="BtnFrame" Property="Background" Value="{StaticResource AccentHoverBrush}"/>
+                            <Setter TargetName="BtnFrame" Property="BorderBrush" Value="{StaticResource AccentHoverBrush}"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="ButtonGlow" Property="Background" Value="{StaticResource PrimaryGlassPressedBrush}"/>
-                            <Setter TargetName="ButtonGlow" Property="Opacity" Value="0.92"/>
+                            <Setter TargetName="BtnFrame" Property="Background" Value="{StaticResource AccentPressedBrush}"/>
+                            <Setter TargetName="BtnFrame" Property="BorderBrush" Value="{StaticResource AccentPressedBrush}"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Opacity" Value="0.4"/>
+                            <Setter Property="Opacity" Value="0.45"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -472,48 +436,40 @@
         </Setter>
     </Style>
 
-    <Style x:Key="SecondaryGlassButton" TargetType="Button">
-        <Setter Property="Background" Value="{StaticResource GlassSurfaceBrush}"/>
+    <Style x:Key="SecondaryButton" TargetType="Button">
+        <Setter Property="Background" Value="{StaticResource SurfaceBrush}"/>
         <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource GlassRimBrush}"/>
-        <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="Padding" Value="16,0"/>
+        <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+        <Setter Property="Padding" Value="14,0"/>
         <Setter Property="Height" Value="38"/>
         <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
         <Setter Property="FontSize" Value="13"/>
-        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="FontWeight" Value="Medium"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="ButtonBorder"
-                            Background="{TemplateBinding Background}"
-                            BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="12">
-                        <Grid>
-                            <Border CornerRadius="11,11,0,0"
-                                    Height="14"
-                                    VerticalAlignment="Top"
-                                    IsHitTestVisible="False"
-                                    Background="{StaticResource GlassTopSheenBrush}"
-                                    Opacity="0.45"/>
-                            <ContentPresenter Margin="{TemplateBinding Padding}"
-                                              HorizontalAlignment="Center"
-                                              VerticalAlignment="Center"/>
-                        </Grid>
-                    </Border>
+                    <controls:SquircleBorder x:Name="BtnFrame"
+                                             Background="{TemplateBinding Background}"
+                                             BorderBrush="{TemplateBinding BorderBrush}"
+                                             BorderThickness="1"
+                                             CornerRadius="10"
+                                             CornerSmoothing="0.6"
+                                             Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"/>
+                    </controls:SquircleBorder>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="ButtonBorder" Property="Background" Value="{StaticResource GlassSurfaceHoverBrush}"/>
-                            <Setter TargetName="ButtonBorder" Property="BorderBrush" Value="{StaticResource GlassRimActiveBrush}"/>
+                            <Setter TargetName="BtnFrame" Property="Background" Value="{StaticResource SurfaceHoverBrush}"/>
+                            <Setter TargetName="BtnFrame" Property="BorderBrush" Value="{StaticResource BorderStrongBrush}"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="ButtonBorder" Property="Background" Value="#14FFFFFF"/>
+                            <Setter TargetName="BtnFrame" Property="Background" Value="{StaticResource SurfaceSelectedBrush}"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="ButtonBorder" Property="Opacity" Value="0.4"/>
+                            <Setter Property="Opacity" Value="0.45"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -521,48 +477,39 @@
         </Setter>
     </Style>
 
-    <Style x:Key="DangerGlassButton" TargetType="Button">
-        <Setter Property="Background" Value="{StaticResource DangerGlassFillBrush}"/>
+    <Style x:Key="DangerButton" TargetType="Button">
+        <Setter Property="Background" Value="{StaticResource DangerBgBrush}"/>
         <Setter Property="Foreground" Value="{StaticResource DangerTextBrush}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource DangerGlassBorderBrush}"/>
-        <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="Padding" Value="16,0"/>
+        <Setter Property="BorderBrush" Value="{StaticResource DangerBorderBrush}"/>
+        <Setter Property="Padding" Value="14,0"/>
         <Setter Property="Height" Value="38"/>
         <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
         <Setter Property="FontSize" Value="13"/>
-        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="FontWeight" Value="Medium"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="ButtonBorder"
-                            Background="{TemplateBinding Background}"
-                            BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="12">
-                        <Grid>
-                            <Border CornerRadius="11,11,0,0"
-                                    Height="14"
-                                    VerticalAlignment="Top"
-                                    IsHitTestVisible="False"
-                                    Background="{StaticResource GlassTopSheenBrush}"
-                                    Opacity="0.35"/>
-                            <ContentPresenter Margin="{TemplateBinding Padding}"
-                                              HorizontalAlignment="Center"
-                                              VerticalAlignment="Center"/>
-                        </Grid>
-                    </Border>
+                    <controls:SquircleBorder x:Name="BtnFrame"
+                                             Background="{TemplateBinding Background}"
+                                             BorderBrush="{TemplateBinding BorderBrush}"
+                                             BorderThickness="1"
+                                             CornerRadius="10"
+                                             CornerSmoothing="0.6"
+                                             Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"/>
+                    </controls:SquircleBorder>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="ButtonBorder" Property="Background" Value="{StaticResource DangerGlassHoverBrush}"/>
-                            <Setter TargetName="ButtonBorder" Property="BorderBrush" Value="#CCFCA5A5"/>
+                            <Setter TargetName="BtnFrame" Property="Background" Value="{StaticResource DangerBgHoverBrush}"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="ButtonBorder" Property="Opacity" Value="0.8"/>
+                            <Setter Property="Opacity" Value="0.8"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="ButtonBorder" Property="Opacity" Value="0.4"/>
+                            <Setter Property="Opacity" Value="0.45"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -570,7 +517,7 @@
         </Setter>
     </Style>
 
-    <Style x:Key="IconGlassButton" TargetType="Button">
+    <Style x:Key="IconButton" TargetType="Button">
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
         <Setter Property="BorderThickness" Value="0"/>
@@ -579,19 +526,20 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="IconBorder"
-                            Background="{TemplateBinding Background}"
-                            CornerRadius="8">
+                    <controls:SquircleBorder x:Name="IconFrame"
+                                             Background="{TemplateBinding Background}"
+                                             CornerRadius="7"
+                                             CornerSmoothing="0.6">
                         <ContentPresenter HorizontalAlignment="Center"
                                           VerticalAlignment="Center"/>
-                    </Border>
+                    </controls:SquircleBorder>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="IconBorder" Property="Background" Value="#24FFFFFF"/>
+                            <Setter TargetName="IconFrame" Property="Background" Value="{StaticResource SurfaceHoverBrush}"/>
                             <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="IconBorder" Property="Background" Value="#14FFFFFF"/>
+                            <Setter TargetName="IconFrame" Property="Background" Value="{StaticResource SurfaceSelectedBrush}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -599,9 +547,9 @@
         </Setter>
     </Style>
 
-    <!-- Custom Title Bar Window Buttons -->
+    <!-- Кнопки управления окном -->
     <Style x:Key="WindowControlButton" TargetType="Button">
-        <Setter Property="Width" Value="34"/>
+        <Setter Property="Width" Value="36"/>
         <Setter Property="Height" Value="28"/>
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
@@ -610,19 +558,20 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="ChromeBtn"
-                            Background="{TemplateBinding Background}"
-                            CornerRadius="8">
+                    <controls:SquircleBorder x:Name="ChromeBtn"
+                                             Background="{TemplateBinding Background}"
+                                             CornerRadius="7"
+                                             CornerSmoothing="0.6">
                         <ContentPresenter HorizontalAlignment="Center"
                                           VerticalAlignment="Center"/>
-                    </Border>
+                    </controls:SquircleBorder>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="ChromeBtn" Property="Background" Value="#22FFFFFF"/>
+                            <Setter TargetName="ChromeBtn" Property="Background" Value="{StaticResource SurfaceSelectedBrush}"/>
                             <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="ChromeBtn" Property="Background" Value="#34FFFFFF"/>
+                            <Setter TargetName="ChromeBtn" Property="Background" Value="{StaticResource BorderBrush}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -634,19 +583,20 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="ChromeBtn"
-                            Background="{TemplateBinding Background}"
-                            CornerRadius="8">
+                    <controls:SquircleBorder x:Name="ChromeBtn"
+                                             Background="{TemplateBinding Background}"
+                                             CornerRadius="7"
+                                             CornerSmoothing="0.6">
                         <ContentPresenter HorizontalAlignment="Center"
                                           VerticalAlignment="Center"/>
-                    </Border>
+                    </controls:SquircleBorder>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="ChromeBtn" Property="Background" Value="#C8EF4444"/>
+                            <Setter TargetName="ChromeBtn" Property="Background" Value="#DC2626"/>
                             <Setter Property="Foreground" Value="#FFFFFF"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="ChromeBtn" Property="Background" Value="#E0DC2626"/>
+                            <Setter TargetName="ChromeBtn" Property="Background" Value="#B91C1C"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -655,37 +605,37 @@
     </Style>
 
     <!-- ===================================================================== -->
-    <!--  SEGMENTED PILL RADIO BUTTON (Filters & View Toggle)                  -->
+    <!--  СЕГМЕНТИРОВАННЫЙ ПЕРЕКЛЮЧАТЕЛЬ (ФИЛЬТР СТАТУСА И РЕЖИМ ВИДА)         -->
     <!-- ===================================================================== -->
-    <Style x:Key="SegmentedPillStyle" TargetType="RadioButton">
+    <Style x:Key="SegmentedItemStyle" TargetType="RadioButton">
         <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
         <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
         <Setter Property="FontSize" Value="12.5"/>
-        <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="Padding" Value="14,6"/>
+        <Setter Property="FontWeight" Value="Medium"/>
+        <Setter Property="Padding" Value="13,6"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
-                    <Border x:Name="PillBorder"
-                            Background="Transparent"
-                            BorderBrush="Transparent"
-                            BorderThickness="1"
-                            CornerRadius="9"
-                            Padding="{TemplateBinding Padding}">
+                    <controls:SquircleBorder x:Name="PillFrame"
+                                             Background="Transparent"
+                                             BorderBrush="Transparent"
+                                             BorderThickness="1"
+                                             CornerRadius="8"
+                                             CornerSmoothing="0.6"
+                                             Padding="{TemplateBinding Padding}">
                         <ContentPresenter HorizontalAlignment="Center"
                                           VerticalAlignment="Center"/>
-                    </Border>
+                    </controls:SquircleBorder>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="PillBorder" Property="Background" Value="#14FFFFFF"/>
                             <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="PillBorder" Property="Background" Value="#2EFFFFFF"/>
-                            <Setter TargetName="PillBorder" Property="BorderBrush" Value="#55FFFFFF"/>
-                            <Setter Property="Foreground" Value="#FFFFFF"/>
+                            <Setter TargetName="PillFrame" Property="Background" Value="{StaticResource SurfaceBrush}"/>
+                            <Setter TargetName="PillFrame" Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+                            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -694,7 +644,7 @@
     </Style>
 
     <!-- ===================================================================== -->
-    <!--  CHECKBOX (Glass square + iOS Liquid Glass Toggle Switch)             -->
+    <!--  ФЛАЖОК И ПЕРЕКЛЮЧАТЕЛЬ                                               -->
     <!-- ===================================================================== -->
     <Style TargetType="CheckBox">
         <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
@@ -706,22 +656,23 @@
             <Setter.Value>
                 <ControlTemplate TargetType="CheckBox">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <Border x:Name="Box"
-                                Width="20"
-                                Height="20"
-                                CornerRadius="6"
-                                Background="{StaticResource GlassInputBrush}"
-                                BorderBrush="{StaticResource GlassRimBrush}"
-                                BorderThickness="1">
+                        <controls:SquircleBorder x:Name="Box"
+                                                 Width="18"
+                                                 Height="18"
+                                                 CornerRadius="5"
+                                                 CornerSmoothing="0.6"
+                                                 Background="{StaticResource SurfaceBrush}"
+                                                 BorderBrush="{StaticResource BorderStrongBrush}"
+                                                 BorderThickness="1">
                             <Path x:Name="CheckMark"
-                                  Data="M 4 10 L 8 14 L 15 6"
+                                  Data="M 3.5 9 L 7 12.5 L 13.5 5.5"
                                   Stroke="#FFFFFF"
-                                  StrokeThickness="2"
+                                  StrokeThickness="1.8"
                                   StrokeStartLineCap="Round"
                                   StrokeEndLineCap="Round"
                                   StrokeLineJoin="Round"
                                   Visibility="Collapsed"/>
-                        </Border>
+                        </controls:SquircleBorder>
                         <ContentPresenter x:Name="Label"
                                           Margin="8,0,0,0"
                                           VerticalAlignment="Center"/>
@@ -731,11 +682,11 @@
                             <Setter TargetName="Label" Property="Visibility" Value="Collapsed"/>
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource GlassRimActiveBrush}"/>
+                            <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource BorderActiveBrush}"/>
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Box" Property="Background" Value="#CC10B981"/>
-                            <Setter TargetName="Box" Property="BorderBrush" Value="#AA6EE7B7"/>
+                            <Setter TargetName="Box" Property="Background" Value="{StaticResource AccentBrush}"/>
+                            <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
                             <Setter TargetName="CheckMark" Property="Visibility" Value="Visible"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
@@ -744,7 +695,7 @@
         </Setter>
     </Style>
 
-    <Style x:Key="LiquidToggleSwitch" TargetType="CheckBox">
+    <Style x:Key="ToggleSwitchStyle" TargetType="CheckBox">
         <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
         <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
         <Setter Property="FontSize" Value="13"/>
@@ -754,25 +705,21 @@
             <Setter.Value>
                 <ControlTemplate TargetType="CheckBox">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <Border x:Name="Track"
-                                Width="44"
-                                Height="24"
-                                CornerRadius="12"
-                                Background="#26FFFFFF"
-                                BorderBrush="{StaticResource GlassRimBrush}"
-                                BorderThickness="1"
-                                Padding="2">
-                            <Border x:Name="Knob"
-                                    Width="18"
-                                    Height="18"
-                                    CornerRadius="9"
-                                    HorizontalAlignment="Left"
-                                    Background="#F8FAFC">
-                                <Border.Effect>
-                                    <DropShadowEffect Color="#000000" BlurRadius="6" ShadowDepth="1" Opacity="0.35"/>
-                                </Border.Effect>
-                            </Border>
-                        </Border>
+                        <controls:SquircleBorder x:Name="Track"
+                                                 Width="40"
+                                                 Height="22"
+                                                 CornerRadius="11"
+                                                 CornerSmoothing="0.6"
+                                                 Background="#DDD9D1"
+                                                 Padding="2">
+                            <controls:SquircleBorder x:Name="Knob"
+                                                     Width="18"
+                                                     Height="18"
+                                                     CornerRadius="9"
+                                                     CornerSmoothing="0.6"
+                                                     HorizontalAlignment="Left"
+                                                     Background="#FFFFFF"/>
+                        </controls:SquircleBorder>
                         <ContentPresenter x:Name="ContentSite"
                                           Margin="10,0,0,0"
                                           VerticalAlignment="Center"/>
@@ -782,12 +729,8 @@
                             <Setter TargetName="ContentSite" Property="Visibility" Value="Collapsed"/>
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Track" Property="Background" Value="#D910B981"/>
-                            <Setter TargetName="Track" Property="BorderBrush" Value="#AA6EE7B7"/>
+                            <Setter TargetName="Track" Property="Background" Value="{StaticResource AccentBrush}"/>
                             <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right"/>
-                        </Trigger>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Track" Property="BorderBrush" Value="{StaticResource GlassRimActiveBrush}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -796,30 +739,26 @@
     </Style>
 
     <!-- ===================================================================== -->
-    <!--  GLASS PROGRESS BAR                                                   -->
+    <!--  ПЛОСКИЙ ИНДИКАТОР ПРОГРЕССА                                          -->
     <!-- ===================================================================== -->
-    <Style x:Key="GlassProgressBarStyle" TargetType="ProgressBar">
-        <Setter Property="Height" Value="6"/>
-        <Setter Property="Background" Value="#1FFFFFFF"/>
-        <Setter Property="Foreground" Value="{StaticResource PrimaryGlassFillBrush}"/>
+    <Style x:Key="FlatProgressBarStyle" TargetType="ProgressBar">
+        <Setter Property="Height" Value="4"/>
+        <Setter Property="Background" Value="#E6E3DC"/>
+        <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ProgressBar">
                     <Grid>
-                        <Border x:Name="PART_Track"
-                                Background="{TemplateBinding Background}"
-                                CornerRadius="3"/>
-                        <Border x:Name="PART_Indicator"
-                                HorizontalAlignment="Left"
-                                CornerRadius="3">
-                            <Border.Background>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                    <GradientStop Color="#38BDF8" Offset="0.0"/>
-                                    <GradientStop Color="#34D399" Offset="1.0"/>
-                                </LinearGradientBrush>
-                            </Border.Background>
-                        </Border>
+                        <controls:SquircleBorder x:Name="PART_Track"
+                                                 Background="{TemplateBinding Background}"
+                                                 CornerRadius="2"
+                                                 CornerSmoothing="0.6"/>
+                        <controls:SquircleBorder x:Name="PART_Indicator"
+                                                 HorizontalAlignment="Left"
+                                                 Background="{TemplateBinding Foreground}"
+                                                 CornerRadius="2"
+                                                 CornerSmoothing="0.6"/>
                     </Grid>
                 </ControlTemplate>
             </Setter.Value>
@@ -827,16 +766,16 @@
     </Style>
 
     <!-- ===================================================================== -->
-    <!--  LIQUID GLASS DATAGRID (Crystal-clear contrast, zero Aero outlines!)  -->
+    <!--  ТАБЛИЦА DATAGRID                                                     -->
     <!-- ===================================================================== -->
     <Style TargetType="DataGrid">
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="RowBackground" Value="Transparent"/>
-        <Setter Property="AlternatingRowBackground" Value="#08FFFFFF"/>
+        <Setter Property="AlternatingRowBackground" Value="Transparent"/>
         <Setter Property="GridLinesVisibility" Value="Horizontal"/>
-        <Setter Property="HorizontalGridLinesBrush" Value="#18FFFFFF"/>
+        <Setter Property="HorizontalGridLinesBrush" Value="#ECE9E2"/>
         <Setter Property="VerticalGridLinesBrush" Value="Transparent"/>
         <Setter Property="HeadersVisibility" Value="Column"/>
         <Setter Property="CanUserAddRows" Value="False"/>
@@ -847,14 +786,14 @@
     </Style>
 
     <Style TargetType="DataGridColumnHeader">
-        <Setter Property="Background" Value="#14FFFFFF"/>
+        <Setter Property="Background" Value="{StaticResource CanvasBrush}"/>
         <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
         <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
-        <Setter Property="FontSize" Value="11.5"/>
-        <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="Padding" Value="12,11"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontWeight" Value="Medium"/>
+        <Setter Property="Padding" Value="12,10"/>
         <Setter Property="BorderThickness" Value="0,0,0,1"/>
-        <Setter Property="BorderBrush" Value="#24FFFFFF"/>
+        <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Template">
             <Setter.Value>
@@ -870,14 +809,14 @@
                                   Visibility="Collapsed"
                                   Margin="6,1,0,0"
                                   Data="M 0 4 L 3.5 0 L 7 4"
-                                  Stroke="{StaticResource AccentCyanBrush}"
-                                  StrokeThickness="1.4"
+                                  Stroke="{StaticResource TextPrimaryBrush}"
+                                  StrokeThickness="1.3"
                                   VerticalAlignment="Center"/>
                         </StackPanel>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="HeaderBorder" Property="Background" Value="#22FFFFFF"/>
+                            <Setter TargetName="HeaderBorder" Property="Background" Value="{StaticResource SurfaceSubtleBrush}"/>
                             <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
                         </Trigger>
                         <Trigger Property="SortDirection" Value="Ascending">
@@ -902,7 +841,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="DataGridCell">
-                    <Border Background="Transparent" Padding="0">
+                    <Border Background="Transparent">
                         <ContentPresenter VerticalAlignment="Center"/>
                     </Border>
                 </ControlTemplate>
@@ -914,28 +853,28 @@
         <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="MinHeight" Value="58"/>
+        <Setter Property="MinHeight" Value="56"/>
         <Setter Property="SnapsToDevicePixels" Value="True"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="DataGridRow">
-                    <Border x:Name="RowBorder"
-                            Background="{TemplateBinding Background}"
-                            BorderBrush="#16FFFFFF"
+                    <Border x:Name="RowBottomRule"
+                            BorderBrush="#ECE9E2"
                             BorderThickness="0,0,0,1"
-                            Margin="0,2"
-                            CornerRadius="10">
-                        <DataGridCellsPresenter/>
+                            Padding="4,2">
+                        <controls:SquircleBorder x:Name="RowFrame"
+                                                 Background="{TemplateBinding Background}"
+                                                 CornerRadius="10"
+                                                 CornerSmoothing="0.6">
+                            <DataGridCellsPresenter/>
+                        </controls:SquircleBorder>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="RowBorder" Property="Background" Value="#16FFFFFF"/>
-                            <Setter TargetName="RowBorder" Property="BorderBrush" Value="#2AFFFFFF"/>
+                            <Setter TargetName="RowFrame" Property="Background" Value="{StaticResource SurfaceHoverBrush}"/>
                         </Trigger>
                         <Trigger Property="IsSelected" Value="True">
-                            <Setter TargetName="RowBorder" Property="Background" Value="{StaticResource GlassSurfaceSelectedBrush}"/>
-                            <Setter TargetName="RowBorder" Property="BorderBrush" Value="{StaticResource GlassRimActiveBrush}"/>
-                            <Setter TargetName="RowBorder" Property="BorderThickness" Value="1"/>
+                            <Setter TargetName="RowFrame" Property="Background" Value="{StaticResource SurfaceSelectedBrush}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -944,27 +883,23 @@
     </Style>
 
     <!-- ===================================================================== -->
-    <!--  TOOLTIP                                                              -->
+    <!--  ВСПЛЫВАЮЩИЕ ПОДСКАЗКИ                                                -->
     <!-- ===================================================================== -->
     <Style TargetType="{x:Type ToolTip}">
-        <Setter Property="Background" Value="{StaticResource GlassPopupBrush}"/>
-        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource GlassRimBrush}"/>
-        <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="Padding" Value="10,7"/>
+        <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
+        <Setter Property="Foreground" Value="{StaticResource AccentTextBrush}"/>
+        <Setter Property="Padding" Value="10,6"/>
         <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
         <Setter Property="FontSize" Value="12"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type ToolTip}">
-                    <Border Background="{TemplateBinding Background}"
-                            BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="10"
-                            Padding="{TemplateBinding Padding}"
-                            Effect="{StaticResource GlassShadowPopup}">
+                    <controls:SquircleBorder Background="{TemplateBinding Background}"
+                                             CornerRadius="8"
+                                             CornerSmoothing="0.6"
+                                             Padding="{TemplateBinding Padding}">
                         <ContentPresenter/>
-                    </Border>
+                    </controls:SquircleBorder>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>

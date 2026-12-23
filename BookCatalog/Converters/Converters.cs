@@ -9,9 +9,8 @@ using BookCatalog.Services;
 namespace BookCatalog.Converters
 {
     /// <summary>
-    /// Преобразует строковый путь к обложке книги в декодированный <see cref="System.Windows.Media.Imaging.BitmapImage"/>.
-    /// Ширина декодирования может передаваться через <c>ConverterParameter</c> (например, 120 для таблицы,
-    /// 360 для карточек, 540 для панели инспектора).
+    /// Преобразует относительный путь к обложке книги в декодированный <see cref="System.Windows.Media.Imaging.BitmapImage"/>.
+    /// Ширина декодирования задаётся через <c>ConverterParameter</c> (120 для таблицы, 360 для карточек, 540 для инспектора).
     /// </summary>
     public class CoverPathToImageConverter : IValueConverter
     {
@@ -33,14 +32,13 @@ namespace BookCatalog.Converters
             return CoverImageService.LoadBitmap(path, decodeWidth);
         }
 
-        // Односторонняя привязка: обратное преобразование не требуется.
         public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
             => Binding.DoNothing;
     }
 
     /// <summary>
     /// Преобразует логическое значение в <see cref="Visibility"/>.
-    /// При передаче параметра <c>"Invert"</c> инвертирует логику (удобно для переключения заглушек).
+    /// Параметр <c>"Invert"</c> меняет видимость на противоположную.
     /// </summary>
     public class BoolToVisibilityConverter : IValueConverter
     {
@@ -58,8 +56,8 @@ namespace BookCatalog.Converters
     }
 
     /// <summary>
-    /// Преобразует строку или объект в <see cref="Visibility"/>: непустое значение отображается,
-    /// пустое скрывается (<see cref="Visibility.Collapsed"/>). Поддерживает параметр <c>"Invert"</c>.
+    /// Преобразует пустую строку или null в <see cref="Visibility.Collapsed"/>;
+    /// поддерживает параметр <c>"Invert"</c>.
     /// </summary>
     public class NullOrEmptyToVisibilityConverter : IValueConverter
     {
@@ -83,8 +81,7 @@ namespace BookCatalog.Converters
     }
 
     /// <summary>
-    /// Форматирует целочисленную оценку (0–5) в строку из символов звёзд (например, <c>★★★★☆</c>)
-    /// либо тире «—» при отсутствии оценки.
+    /// Форматирует целочисленную оценку (0–5) в строку звёзд либо тире «—».
     /// </summary>
     public class RatingToStarsStringConverter : IValueConverter
     {
@@ -102,13 +99,13 @@ namespace BookCatalog.Converters
     }
 
     /// <summary>
-    /// Возвращает цвет текста/индикатора статуса чтения: изумрудный для прочитанных книг,
-    /// голубой для книг «В планах». Кисти заморожены (Freeze) для повторного использования без аллокаций.
+    /// Возвращает цвет текста статуса чтения (спокойный тёмно-зелёный для прочитанных
+    /// книг и приглушённый графитовый для запланированных).
     /// </summary>
     public class ReadStatusToForegroundConverter : IValueConverter
     {
-        private static readonly SolidColorBrush ReadBrush = CreateFrozenBrush(0xFF, 0x6E, 0xE7, 0xB7);
-        private static readonly SolidColorBrush UnreadBrush = CreateFrozenBrush(0xFF, 0x93, 0xC5, 0xFD);
+        private static readonly SolidColorBrush ReadBrush = Freeze(0x28, 0x54, 0x3B);
+        private static readonly SolidColorBrush UnreadBrush = Freeze(0x57, 0x53, 0x4E);
 
         public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
             => value is true ? ReadBrush : UnreadBrush;
@@ -116,21 +113,21 @@ namespace BookCatalog.Converters
         public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
             => Binding.DoNothing;
 
-        private static SolidColorBrush CreateFrozenBrush(byte a, byte r, byte g, byte b)
+        private static SolidColorBrush Freeze(byte r, byte g, byte b)
         {
-            var brush = new SolidColorBrush(Color.FromArgb(a, r, g, b));
+            var brush = new SolidColorBrush(Color.FromRgb(r, g, b));
             brush.Freeze();
             return brush;
         }
     }
 
     /// <summary>
-    /// Возвращает полупрозрачный цвет фона бейджа статуса чтения.
+    /// Возвращает спокойный плоский фон плашки статуса чтения без рамок и градиентов.
     /// </summary>
     public class ReadStatusToBackgroundConverter : IValueConverter
     {
-        private static readonly SolidColorBrush ReadBg = CreateFrozenBrush(0x28, 0x10, 0xB9, 0x81);
-        private static readonly SolidColorBrush UnreadBg = CreateFrozenBrush(0x24, 0x38, 0xBD, 0xF8);
+        private static readonly SolidColorBrush ReadBg = Freeze(0xEB, 0xF3, 0xEE);
+        private static readonly SolidColorBrush UnreadBg = Freeze(0xEF, 0xED, 0xE8);
 
         public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
             => value is true ? ReadBg : UnreadBg;
@@ -138,149 +135,132 @@ namespace BookCatalog.Converters
         public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
             => Binding.DoNothing;
 
-        private static SolidColorBrush CreateFrozenBrush(byte a, byte r, byte g, byte b)
+        private static SolidColorBrush Freeze(byte r, byte g, byte b)
         {
-            var brush = new SolidColorBrush(Color.FromArgb(a, r, g, b));
+            var brush = new SolidColorBrush(Color.FromRgb(r, g, b));
             brush.Freeze();
             return brush;
         }
     }
 
     /// <summary>
-    /// Возвращает цвет рамки бейджа статуса чтения.
-    /// </summary>
-    public class ReadStatusToBorderConverter : IValueConverter
-    {
-        private static readonly SolidColorBrush ReadBorder = CreateFrozenBrush(0x66, 0x6E, 0xE7, 0xB7);
-        private static readonly SolidColorBrush UnreadBorder = CreateFrozenBrush(0x55, 0x93, 0xC5, 0xFD);
-
-        public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
-            => value is true ? ReadBorder : UnreadBorder;
-
-        public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
-            => Binding.DoNothing;
-
-        private static SolidColorBrush CreateFrozenBrush(byte a, byte r, byte g, byte b)
-        {
-            var brush = new SolidColorBrush(Color.FromArgb(a, r, g, b));
-            brush.Freeze();
-            return brush;
-        }
-    }
-
-    /// <summary>
-    /// Неизменяемая цветовая палитра для конкретного литературного жанра:
-    /// акцентный цвет текста, фон и рамка бейджа, а также градиент заглушки обложки.
-    /// Все кисти создаются один раз при инициализации типа и замораживаются (<c>Freeze</c>).
+    /// Палитра однотонных матовых «переплётных» цветов для заглушек обложек
+    /// (без градиентов), а также приглушённых текстовых меток жанров.
+    /// Все кисти создаются один раз и замораживаются (<c>Freeze</c>).
     /// </summary>
     public class GenrePalette
     {
-        /// <summary>Цвет акцента для текста бейджа жанра.</summary>
-        public SolidColorBrush Accent { get; }
+        /// <summary>Сплошной цвет тканевой обложки-заглушки.</summary>
+        public SolidColorBrush CoverFill { get; }
 
-        /// <summary>Полупрозрачный фон бейджа жанра.</summary>
-        public SolidColorBrush BadgeBackground { get; }
+        /// <summary>Цвет текста на обложке-заглушке (высокий контраст ≥ 4,5:1).</summary>
+        public SolidColorBrush CoverInk { get; }
 
-        /// <summary>Полупрозрачная рамка бейджа жанра.</summary>
-        public SolidColorBrush BadgeBorder { get; }
+        /// <summary>Приглушённый цвет подписи автора на обложке-заглушке.</summary>
+        public SolidColorBrush CoverMutedInk { get; }
 
-        /// <summary>Градиентная заливка постера-заглушки при отсутствии загруженной обложки.</summary>
-        public LinearGradientBrush PosterGradient { get; }
+        /// <summary>Тёмный спокойный цвет текста метки жанра в таблице и инспекторе.</summary>
+        public SolidColorBrush TagForeground { get; }
 
-        public GenrePalette(Color accent, Color start, Color mid, Color end)
+        /// <summary>Светлый пастельный фон метки жанра.</summary>
+        public SolidColorBrush TagBackground { get; }
+
+        public GenrePalette(Color coverFill, Color coverInk, Color coverMutedInk, Color tagBg, Color tagFg)
         {
-            Accent = Freeze(new SolidColorBrush(accent));
-            BadgeBackground = Freeze(new SolidColorBrush(Color.FromArgb(0x28, accent.R, accent.G, accent.B)));
-            BadgeBorder = Freeze(new SolidColorBrush(Color.FromArgb(0x5C, accent.R, accent.G, accent.B)));
-
-            var grad = new LinearGradientBrush
-            {
-                StartPoint = new Point(0, 0),
-                EndPoint = new Point(1, 1)
-            };
-            grad.GradientStops.Add(new GradientStop(start, 0.0));
-            grad.GradientStops.Add(new GradientStop(mid, 0.55));
-            grad.GradientStops.Add(new GradientStop(end, 1.0));
-            grad.Freeze();
-            PosterGradient = grad;
+            CoverFill = Freeze(coverFill);
+            CoverInk = Freeze(coverInk);
+            CoverMutedInk = Freeze(coverMutedInk);
+            TagBackground = Freeze(tagBg);
+            TagForeground = Freeze(tagFg);
         }
 
-        private static SolidColorBrush Freeze(SolidColorBrush b)
+        private static SolidColorBrush Freeze(Color c)
         {
+            var b = new SolidColorBrush(c);
             b.Freeze();
             return b;
         }
 
-        // Регистронезависимый словарь палитр для стандартных жанров каталога.
+        // Спокойная издательская палитра в духе матовых книжных переплётов.
         private static readonly Dictionary<string, GenrePalette> Map = new(StringComparer.OrdinalIgnoreCase)
         {
             ["Фантастика"] = new(
-                Color.FromRgb(0x7D, 0xD3, 0xFC),
-                Color.FromArgb(0xCC, 0x0C, 0x4A, 0x6E),
-                Color.FromArgb(0xCC, 0x1D, 0x4E, 0xD8),
-                Color.FromArgb(0xCC, 0x0F, 0x17, 0x2A)),
+                Color.FromRgb(0xDF, 0xE5, 0xEB),
+                Color.FromRgb(0x1E, 0x2B, 0x38),
+                Color.FromRgb(0x4E, 0x5E, 0x6E),
+                Color.FromRgb(0xEC, 0xF0, 0xF4),
+                Color.FromRgb(0x2F, 0x42, 0x56)),
 
             ["Фэнтези"] = new(
-                Color.FromRgb(0xC4, 0xB5, 0xFD),
-                Color.FromArgb(0xCC, 0x4C, 0x1D, 0x95),
-                Color.FromArgb(0xCC, 0x6D, 0x28, 0xD9),
-                Color.FromArgb(0xCC, 0x1E, 0x1B, 0x4B)),
+                Color.FromRgb(0xE6, 0xE2, 0xEB),
+                Color.FromRgb(0x2E, 0x26, 0x3A),
+                Color.FromRgb(0x5E, 0x55, 0x6B),
+                Color.FromRgb(0xF0, 0xED, 0xF3),
+                Color.FromRgb(0x46, 0x3B, 0x56)),
 
             ["Детектив"] = new(
-                Color.FromRgb(0xFC, 0xD3, 0x4D),
-                Color.FromArgb(0xCC, 0x78, 0x35, 0x0F),
-                Color.FromArgb(0xCC, 0x33, 0x41, 0x55),
-                Color.FromArgb(0xCC, 0x0F, 0x17, 0x2A)),
+                Color.FromRgb(0xEB, 0xE4, 0xD6),
+                Color.FromRgb(0x36, 0x2C, 0x1E),
+                Color.FromRgb(0x6B, 0x5F, 0x4D),
+                Color.FromRgb(0xF2, 0xEE, 0xE5),
+                Color.FromRgb(0x54, 0x44, 0x2D)),
 
             ["Роман"] = new(
-                Color.FromRgb(0xFD, 0xA4, 0xAF),
-                Color.FromArgb(0xCC, 0x88, 0x13, 0x37),
-                Color.FromArgb(0xCC, 0x9D, 0x17, 0x4D),
-                Color.FromArgb(0xCC, 0x1F, 0x10, 0x2B)),
+                Color.FromRgb(0xEC, 0xDF, 0xDF),
+                Color.FromRgb(0x3D, 0x23, 0x24),
+                Color.FromRgb(0x6E, 0x4F, 0x50),
+                Color.FromRgb(0xF4, 0xEC, 0xEC),
+                Color.FromRgb(0x5B, 0x33, 0x35)),
 
             ["Ужасы"] = new(
-                Color.FromRgb(0xFC, 0xA5, 0xA5),
-                Color.FromArgb(0xCC, 0x45, 0x0A, 0x0A),
-                Color.FromArgb(0xCC, 0x7F, 0x1D, 0x1D),
-                Color.FromArgb(0xCC, 0x09, 0x0D, 0x16)),
+                Color.FromRgb(0xDE, 0xDD, 0xDA),
+                Color.FromRgb(0x24, 0x22, 0x20),
+                Color.FromRgb(0x57, 0x53, 0x4E),
+                Color.FromRgb(0xEC, 0xEB, 0xE8),
+                Color.FromRgb(0x3A, 0x37, 0x34)),
 
             ["Классика"] = new(
-                Color.FromRgb(0xE2, 0xE8, 0xF0),
-                Color.FromArgb(0xCC, 0x33, 0x41, 0x55),
-                Color.FromArgb(0xCC, 0x47, 0x55, 0x69),
-                Color.FromArgb(0xCC, 0x0F, 0x17, 0x2A)),
+                Color.FromRgb(0xE8, 0xE4, 0xDC),
+                Color.FromRgb(0x2B, 0x28, 0x24),
+                Color.FromRgb(0x5E, 0x59, 0x51),
+                Color.FromRgb(0xF0, 0xED, 0xE7),
+                Color.FromRgb(0x45, 0x40, 0x38)),
 
             ["Научпоп"] = new(
-                Color.FromRgb(0x5E, 0xEA, 0xD4),
-                Color.FromArgb(0xCC, 0x11, 0x5E, 0x59),
-                Color.FromArgb(0xCC, 0x0E, 0x74, 0x90),
-                Color.FromArgb(0xCC, 0x0B, 0x19, 0x26)),
+                Color.FromRgb(0xDC, 0xE6, 0xE3),
+                Color.FromRgb(0x1E, 0x34, 0x2F),
+                Color.FromRgb(0x4A, 0x62, 0x5C),
+                Color.FromRgb(0xEB, 0xF1, 0xEF),
+                Color.FromRgb(0x2B, 0x4B, 0x43)),
 
             ["История"] = new(
-                Color.FromRgb(0xFB, 0xBF, 0x24),
-                Color.FromArgb(0xCC, 0x71, 0x3F, 0x12),
-                Color.FromArgb(0xCC, 0x44, 0x40, 0x3C),
-                Color.FromArgb(0xCC, 0x1C, 0x19, 0x17)),
+                Color.FromRgb(0xE9, 0xDF, 0xD3),
+                Color.FromRgb(0x39, 0x29, 0x1D),
+                Color.FromRgb(0x6A, 0x56, 0x47),
+                Color.FromRgb(0xF2, 0xEC, 0xE5),
+                Color.FromRgb(0x52, 0x3B, 0x29)),
 
             ["Психология"] = new(
-                Color.FromRgb(0xF0, 0xAB, 0xFC),
-                Color.FromArgb(0xCC, 0x70, 0x1A, 0x75),
-                Color.FromArgb(0xCC, 0x4F, 0x46, 0xE5),
-                Color.FromArgb(0xCC, 0x13, 0x16, 0x29)),
+                Color.FromRgb(0xE3, 0xE2, 0xEC),
+                Color.FromRgb(0x28, 0x26, 0x3B),
+                Color.FromRgb(0x56, 0x53, 0x6C),
+                Color.FromRgb(0xEE, 0xED, 0xF4),
+                Color.FromRgb(0x3E, 0x3A, 0x5A)),
 
             ["Биография"] = new(
-                Color.FromRgb(0x86, 0xEF, 0xAC),
-                Color.FromArgb(0xCC, 0x14, 0x53, 0x2D),
-                Color.FromArgb(0xCC, 0x15, 0x5E, 0x75),
-                Color.FromArgb(0xCC, 0x0F, 0x17, 0x2A)),
+                Color.FromRgb(0xE1, 0xE7, 0xDF),
+                Color.FromRgb(0x26, 0x33, 0x23),
+                Color.FromRgb(0x53, 0x61, 0x4F),
+                Color.FromRgb(0xED, 0xF1, 0xEC),
+                Color.FromRgb(0x39, 0x4C, 0x35)),
         };
 
-        // Резервная палитра для пользовательских или неизвестных жанров.
         private static readonly GenrePalette DefaultPalette = new(
-            Color.FromRgb(0x93, 0xC5, 0xFD),
-            Color.FromArgb(0xCC, 0x1E, 0x29, 0x3B),
-            Color.FromArgb(0xCC, 0x33, 0x41, 0x55),
-            Color.FromArgb(0xCC, 0x0F, 0x17, 0x2A));
+            Color.FromRgb(0xE9, 0xE7, 0xE2),
+            Color.FromRgb(0x28, 0x26, 0x23),
+            Color.FromRgb(0x5E, 0x5A, 0x54),
+            Color.FromRgb(0xF1, 0xEF, 0xEB),
+            Color.FromRgb(0x47, 0x43, 0x3E));
 
         /// <summary>Возвращает палитру для переданного названия жанра.</summary>
         public static GenrePalette Get(string? genre)
@@ -292,51 +272,51 @@ namespace BookCatalog.Converters
         }
     }
 
-    /// <summary>Конвертер названия жанра в акцентную кисть текста бейджа.</summary>
-    public class GenreToAccentBrushConverter : IValueConverter
+    /// <summary>Конвертер названия жанра в плоский цвет фона обложки-заглушки.</summary>
+    public class GenreToCoverFillConverter : IValueConverter
     {
         public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
-            => GenrePalette.Get(value as string).Accent;
+            => GenrePalette.Get(value as string).CoverFill;
 
         public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
             => Binding.DoNothing;
     }
 
-    /// <summary>Конвертер названия жанра в кисть фона бейджа.</summary>
-    public class GenreToBadgeBackgroundConverter : IValueConverter
+    /// <summary>Конвертер названия жанра в цвет заголовка на обложке-заглушке.</summary>
+    public class GenreToCoverInkConverter : IValueConverter
     {
         public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
-            => GenrePalette.Get(value as string).BadgeBackground;
+            => GenrePalette.Get(value as string).CoverInk;
 
         public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
             => Binding.DoNothing;
     }
 
-    /// <summary>Конвертер названия жанра в кисть рамки бейджа.</summary>
-    public class GenreToBadgeBorderConverter : IValueConverter
+    /// <summary>Конвертер названия жанра в цвет подписи автора на обложке-заглушке.</summary>
+    public class GenreToCoverMutedInkConverter : IValueConverter
     {
         public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
-            => GenrePalette.Get(value as string).BadgeBorder;
+            => GenrePalette.Get(value as string).CoverMutedInk;
 
         public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
             => Binding.DoNothing;
     }
 
-    /// <summary>Конвертер названия жанра в градиент постера-заглушки при отсутствии обложки.</summary>
-    public class GenreToPosterGradientConverter : IValueConverter
+    /// <summary>Конвертер названия жанра в фон метки жанра.</summary>
+    public class GenreToTagBackgroundConverter : IValueConverter
     {
         public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
-            => GenrePalette.Get(value as string).PosterGradient;
+            => GenrePalette.Get(value as string).TagBackground;
 
         public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
             => Binding.DoNothing;
     }
 
-    /// <summary>Возвращает подпись действия для переключения статуса прочтения на противоположный.</summary>
-    public class InverseReadToLabelConverter : IValueConverter
+    /// <summary>Конвертер названия жанра в цвет текста метки жанра.</summary>
+    public class GenreToTagForegroundConverter : IValueConverter
     {
         public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
-            => value is true ? "Отметить как непрочитанную" : "Отметить как прочитанную";
+            => GenrePalette.Get(value as string).TagForeground;
 
         public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
             => Binding.DoNothing;
